@@ -93,7 +93,7 @@ QDF_STATUS send_vdev_delete_cmd_non_tlv(wmi_unified_t wmi_handle,
 	}
 	cmd = (wmi_vdev_delete_cmd *)wmi_buf_data(buf);
 	cmd->vdev_id = if_id;
-	qdf_print("%s for vap %d (%p)\n", __func__, if_id, wmi_handle);
+	qdf_print("%s for vap %d\n", __func__, if_id);
 	return wmi_unified_cmd_send(wmi_handle, buf, len,
 		WMI_VDEV_DELETE_CMDID);
 }
@@ -144,7 +144,7 @@ QDF_STATUS send_vdev_down_cmd_non_tlv(wmi_unified_t wmi_handle,
 	}
 	cmd = (wmi_vdev_down_cmd *)wmi_buf_data(buf);
 	cmd->vdev_id = vdev_id;
-	qdf_print("%s for vap %d (%p)\n", __func__, vdev_id, wmi_handle);
+	qdf_print("%s for vap %d\n", __func__, vdev_id);
 	return wmi_unified_cmd_send(wmi_handle, buf, len, WMI_VDEV_DOWN_CMDID);
 }
 
@@ -574,7 +574,7 @@ QDF_STATUS send_vdev_up_cmd_non_tlv(wmi_unified_t wmi_handle,
 	cmd->vdev_id = param->vdev_id;
 	cmd->vdev_assoc_id = param->assoc_id;
 	WMI_CHAR_ARRAY_TO_MAC_ADDR(bssid, &cmd->vdev_bssid);
-	qdf_print("%s for vap %d (%p)\n", __func__, param->vdev_id, wmi_handle);
+	qdf_print("%s for vap %d\n", __func__, param->vdev_id);
 	return wmi_unified_cmd_send(wmi_handle, buf, len, WMI_VDEV_UP_CMDID);
 }
 
