@@ -664,6 +664,20 @@ int htc_get_num_recv_buffers(HTC_HANDLE HTCHandle,
 void htc_set_target_failure_callback(HTC_HANDLE HTCHandle,
 				     HTC_TARGET_FAILURE Callback);
 
+/*+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+   @desc: Call the target failure handling callback in HTC layer
+   @function name: htc_fw_event_handler
+   @input:  context - context to passed
+	status -
+   @output:
+   @return:
+   @notes:
+   @example:
+   @see also:
+ +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
+
+void htc_fw_event_handler(void *context, QDF_STATUS status);
+
 /* internally used functions for testing... */
 void htc_enable_recv(HTC_HANDLE HTCHandle);
 void htc_disable_recv(HTC_HANDLE HTCHandle);
