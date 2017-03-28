@@ -482,6 +482,7 @@ typedef enum _ol_ath_param_t {
 #if OL_ATH_SMART_LOGGING
 	OL_ATH_PARAM_SMARTLOG_SKB_SZ = 355,
 #endif /* OL_ATH_SMART_LOGGING */
+	 OL_ATH_PARAM_TWICE_ANTENNA_GAIN = 356,
 } ol_ath_param_t;
 
 /*

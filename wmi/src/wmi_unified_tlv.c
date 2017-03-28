@@ -12406,6 +12406,7 @@ static void populate_pdev_param_tlv(uint32_t *pdev_param)
 						WMI_UNAVAILABLE_PARAM;
 	pdev_param[wmi_pdev_param_set_burst_mode_cmdid] = WMI_UNAVAILABLE_PARAM;
 	pdev_param[wmi_pdev_param_en_stats] = WMI_UNAVAILABLE_PARAM;
+	pdev_param[wmi_pdev_param_antenna_gain_half_db] = WMI_PDEV_PARAM_ANTENNA_GAIN_HALF_DB;
 }
 
 /**
