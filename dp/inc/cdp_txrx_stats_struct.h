@@ -471,6 +471,7 @@ typedef enum _ol_ath_param_t {
 	OL_ATH_PARAM_PRECAC_TIMEOUT = 346,
 	OL_ATH_COEX_VER_CFG = 347,
         OL_ATH_PARAM_BEST_UL_HYST = 348,
+	OL_ATH_PARAM_TWICE_ANTENNA_GAIN= 349,
 } ol_ath_param_t;
 
 /*
