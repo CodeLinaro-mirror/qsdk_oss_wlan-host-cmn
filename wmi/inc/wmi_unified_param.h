@@ -5052,6 +5052,7 @@ typedef enum {
 	wmi_pdev_param_atf_peer_stats,
 	wmi_pdev_param_btcoex_cfg,
 	wmi_pdev_param_soft_tx_chain_mask,
+	wmi_pdev_param_antenna_gain_half_db,
 
 	wmi_pdev_param_max,
 } wmi_conv_pdev_params_id;
@@ -5161,6 +5162,7 @@ typedef enum {
 	wmi_vdev_param_capabilities,
 	wmi_vdev_param_ampdu_subframe_size_per_ac,
 	wmi_vdev_param_amsdu_subframe_size_per_ac,
+	wmi_vdev_param_disable_cabq,
 
 	wmi_vdev_param_max,
 } wmi_conv_vdev_param_id;

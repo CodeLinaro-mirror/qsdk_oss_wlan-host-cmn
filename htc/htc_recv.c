@@ -312,7 +312,6 @@ QDF_STATUS htc_rx_completion_handler(void *Context, qdf_nbuf_t netbuf,
 			debug_dump_bytes((uint8_t *) HtcHdr,
 					 sizeof(HTC_FRAME_HDR), "BAD HTC Header");
 			status = QDF_STATUS_E_FAILURE;
-			QDF_BUG(0);
 			break;
 		}
 
@@ -349,7 +348,6 @@ QDF_STATUS htc_rx_completion_handler(void *Context, qdf_nbuf_t netbuf,
 					 sizeof(HTC_FRAME_HDR),
 					 "BAD RX packet length");
 			status = QDF_STATUS_E_FAILURE;
-			QDF_BUG(0);
 			break;
 #endif
 		}

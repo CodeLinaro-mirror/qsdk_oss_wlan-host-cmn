@@ -43,13 +43,13 @@
 
 #ifndef BIG_ENDIAN_HOST
 typedef struct {
-	u_int32_t pkts;
-	u_int32_t bytes;
+	uint64_t pkts;
+	uint64_t bytes;
 } ol_txrx_stats_elem;
 #else
 struct ol_txrx_elem_t {
-	u_int32_t pkts;
-	u_int32_t bytes;
+	uint64_t pkts;
+	uint64_t bytes;
 };
 typedef struct ol_txrx_elem_t ol_txrx_stats_elem;
 #endif
@@ -482,6 +482,7 @@ typedef enum _ol_ath_param_t {
 #if OL_ATH_SMART_LOGGING
 	OL_ATH_PARAM_SMARTLOG_SKB_SZ = 355,
 #endif /* OL_ATH_SMART_LOGGING */
+	 OL_ATH_PARAM_TWICE_ANTENNA_GAIN = 356,
 } ol_ath_param_t;
 
 /*
