@@ -37,7 +37,7 @@
 #include "qdf_atomic.h"
 
 #define WMI_UNIFIED_MAX_EVENT 0x100
-#define WMI_MAX_CMDS  1024
+#define WMI_MAX_CMDS  2048
 
 typedef qdf_nbuf_t wmi_buf_t;
 
