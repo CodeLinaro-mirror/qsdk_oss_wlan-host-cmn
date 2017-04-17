@@ -181,6 +181,7 @@ struct __qdf_device {
 	char *drv_name;
 	int irq;
 	struct device *dev;
+	struct net_device *netdev;
 	__qdf_resource_t res;
 	__qdf_os_intr func;
 	struct __qdf_mempool_ctxt *mem_pool[MAX_MEM_POOLS];

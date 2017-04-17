@@ -146,6 +146,7 @@ int hif_ahb_configure_legacy_irq(struct hif_pci_softc *sc)
 	int ret = 0;
 	struct hif_softc *scn = HIF_GET_SOFTC(sc);
 	struct platform_device *pdev = (struct platform_device *)sc->pdev;
+	struct net_device *dev = scn->qdf_dev->netdev;
 	int irq = 0;
 
 	/* do not support MSI or MSI IRQ failed */
@@ -157,13 +158,14 @@ int hif_ahb_configure_legacy_irq(struct hif_pci_softc *sc)
 		goto end;
 	}
 	ret = request_irq(irq, hif_pci_interrupt_handler,
-				IRQF_DISABLED, "wlan_ahb", sc);
+				IRQF_DISABLED, dev->name, sc);
 	if (ret) {
 		dev_err(&pdev->dev, "ath_request_irq failed\n");
 		ret = -1;
 		goto end;
 	}
 	sc->irq = irq;
+	dev->irq = irq;
 
 	/* Use Legacy PCI Interrupts */
 	hif_write32_mb(sc->mem+(SOC_CORE_BASE_ADDRESS |

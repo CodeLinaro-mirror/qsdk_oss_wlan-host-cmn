@@ -2377,6 +2377,7 @@ static int hif_pci_configure_legacy_irq(struct hif_pci_softc *sc)
 	int ret = 0;
 	struct hif_softc *scn = HIF_GET_SOFTC(sc);
 	uint32_t target_type = scn->target_info.target_type;
+	struct net_device *dev = scn->qdf_dev->netdev;
 
 	HIF_TRACE("%s: E", __func__);
 
@@ -2384,7 +2385,7 @@ static int hif_pci_configure_legacy_irq(struct hif_pci_softc *sc)
 	tasklet_init(&sc->intr_tq, wlan_tasklet, (unsigned long)sc);
 	ret = request_irq(sc->pdev->irq,
 			  hif_pci_interrupt_handler, IRQF_SHARED,
-			  "wlan_pci", sc);
+			  dev->name, sc);
 	if (ret) {
 		HIF_ERROR("%s: request_irq failed, ret = %d", __func__, ret);
 		goto end;
@@ -2392,6 +2393,7 @@ static int hif_pci_configure_legacy_irq(struct hif_pci_softc *sc)
 	/* Use sc->irq instead of sc->pdev-irq
 	platform_device pdev doesn't have an irq field */
 	sc->irq = sc->pdev->irq;
+	dev->irq = sc->irq;
 	/* Use Legacy PCI Interrupts */
 	hif_write32_mb(sc->mem+(SOC_CORE_BASE_ADDRESS |
 		  PCIE_INTR_ENABLE_ADDRESS),
