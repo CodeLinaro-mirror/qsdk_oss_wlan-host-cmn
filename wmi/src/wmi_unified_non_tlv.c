@@ -397,7 +397,7 @@ QDF_STATUS send_vdev_install_key_cmd_non_tlv(wmi_unified_t wmi_handle,
 #if ATH_SUPPORT_WAPI
 		WMI_CIPHER_WAPI,	/* IEEE80211_CIPHER_WAPI */
 #else
-		(u_int8_t) 0xff,	/* IEEE80211_CIPHER_WAPI */
+		WMI_CIPHER_UNUSED,	/* IEEE80211_CIPHER_WAPI */
 #endif
 		WMI_CIPHER_CKIP,	/* IEEE80211_CIPHER_CKIP */
 		WMI_CIPHER_AES_CMAC,
@@ -407,6 +407,9 @@ QDF_STATUS send_vdev_install_key_cmd_non_tlv(wmi_unified_t wmi_handle,
 		WMI_CIPHER_AES_GCM,	/* IEEE80211_CIPHER_AES_GCM 256 */
 		WMI_CIPHER_AES_GMAC,
 		WMI_CIPHER_AES_GMAC,
+#if UMAC_SUPPORT_FILS
+		WMI_CIPHER_UNUSED,	/* IEEE80211_CIPHER_FILS_AEAD */
+#endif
 		WMI_CIPHER_NONE,	/* IEEE80211_CIPHER_NONE */
 	};
 
