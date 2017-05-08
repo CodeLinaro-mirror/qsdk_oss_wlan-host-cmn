@@ -210,6 +210,8 @@ struct ol_ath_radiostats {
 	A_INT16     chan_nf;
 	A_UINT32    rx_last_msdu_unset_cnt;
 	A_INT16     chan_nf_sec80;
+	A_UINT32    tx_retries;
+	A_UINT32    rx_data_bytes;
 };
 
 /*
