@@ -486,6 +486,7 @@ typedef enum _ol_ath_param_t {
 #endif /* OL_ATH_SMART_LOGGING */
 	OL_ATH_PARAM_TWICE_ANTENNA_GAIN = 356,
 	OL_ATH_PARAM_BEST_UL_HYST = 357,
+	OL_ATH_PARAM_TXACKTIMEOUT = 358,
 } ol_ath_param_t;
 
 /*

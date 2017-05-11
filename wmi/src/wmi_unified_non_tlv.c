@@ -8776,6 +8776,8 @@ static void populate_pdev_param_non_tlv(uint32_t *pdev_param)
 	pdev_param[wmi_pdev_param_tx_chain_mask_cck] = WMI_UNAVAILABLE_PARAM;
 	pdev_param[wmi_pdev_param_tx_chain_mask_1ss] = WMI_UNAVAILABLE_PARAM;
 	pdev_param[wmi_pdev_param_antenna_gain_half_db] = WMI_PDEV_PARAM_ANTENNA_GAIN_HALF_DB;
+	pdev_param[wmi_pdev_param_tx_ack_timeout] =
+		WMI_PDEV_PARAM_TX_ACK_TIMEOUT;
 }
 
 /**
