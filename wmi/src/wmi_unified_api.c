@@ -4219,6 +4219,23 @@ QDF_STATUS wmi_unified_vdev_set_fwtest_param_cmd_send(void *wmi_hdl,
 }
 
 /**
+ *  wmi_unified_vdev_config_fils_cmd_send(() - WMI config fils enable function
+ *  @param wmi_handle      : handle to WMI.
+ *  @param param    : pointer to hold config fils param
+ *
+ *  @return QDF_STATUS_SUCCESS on success and QDF_STATUS_E_FAILURE for failure
+ */
+QDF_STATUS wmi_unified_vdev_config_fils_cmd_send(void *wmi_hdl,
+				struct config_fils_params *param)
+{
+	wmi_unified_t wmi = (wmi_unified_t) wmi_hdl;
+
+	if (wmi->ops->send_vdev_fils_enable_cmd)
+		return wmi->ops->send_vdev_fils_enable_cmd(wmi, param);
+
+	return QDF_STATUS_E_FAILURE;
+}
+/**
  *  wmi_unified_vdev_config_ratemask_cmd_send() - WMI config ratemask function
  *  @param wmi_handle      : handle to WMI.
  *  @param param    : pointer to hold config ratemask param

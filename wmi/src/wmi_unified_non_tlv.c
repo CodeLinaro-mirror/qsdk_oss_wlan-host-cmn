@@ -2763,6 +2763,35 @@ QDF_STATUS send_vdev_spectral_configure_cmd_non_tlv(wmi_unified_t wmi_handle,
 }
 
 /**
+ * send_vdev_fils_enable_cmd_non_tlv- enable/Disable FD Frame
+ * command to fw
+ * @wmi_handle: wmi handle
+ * @param: pointer to hold FILS discovery enable param
+ *
+ * Return: 0 for success or error code
+ */
+QDF_STATUS send_vdev_fils_enable_cmd_non_tlv(wmi_unified_t wmi_handle,
+				struct config_fils_params *param)
+{
+	wmi_enable_fils_cmd *cmd;
+	wmi_buf_t buf;
+	int len = sizeof(wmi_enable_fils_cmd);
+
+	buf = wmi_buf_alloc(wmi_handle, len);
+	if (!buf) {
+		qdf_print("%s:wmi_buf_alloc failed\n", __func__);
+		return QDF_STATUS_E_FAILURE;
+	}
+	cmd = (wmi_enable_fils_cmd *)wmi_buf_data(buf);
+	cmd->vdev_id = param->vdev_id;
+	cmd->fd_period = param->fd_period;
+	qdf_print("Setting FD period to %d vdev id : %d \n",
+		      param->fd_period, param->vdev_id);
+
+	return wmi_unified_cmd_send(wmi_handle, buf, len, WMI_ENABLE_FILS_CMDID);
+}
+
+/**
  * send_vdev_spectral_enable_cmd_non_tlv() - send VDEV spectral configure
  * command to fw
  * @wmi_handle: wmi handle
@@ -8291,7 +8320,7 @@ struct wmi_ops non_tlv_ops =  {
 	.extract_atf_token_info_ev = extract_atf_token_info_ev_non_tlv,
 	.send_wds_entry_list_cmd = send_wds_entry_list_cmd_non_tlv,
 	.extract_smartlog_event = extract_smartlog_event_non_tlv,
-
+	.send_vdev_fils_enable_cmd = send_vdev_fils_enable_cmd_non_tlv,
 };
 
 /**
