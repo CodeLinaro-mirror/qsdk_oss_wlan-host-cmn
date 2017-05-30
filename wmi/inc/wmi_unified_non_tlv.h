@@ -138,3 +138,6 @@ QDF_STATUS send_pdev_caldata_version_check_cmd_non_tlv(wmi_unified_t wmi_handle,
 				uint32_t value);
 
 QDF_STATUS send_btcoex_wlan_priority_cmd_non_tlv(wmi_unified_t wmi_handle, int value);
+
+QDF_STATUS send_fils_discovery_send_cmd_non_tlv(wmi_unified_t wmi_handle,
+				struct fd_params *param);

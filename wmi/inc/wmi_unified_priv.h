@@ -1193,7 +1193,13 @@ QDF_STATUS (*send_adapt_dwelltime_params_cmd)(wmi_unified_t wmi_handle,
 QDF_STATUS (*send_wds_entry_list_cmd)(wmi_unified_t wmi_handle);
 
 QDF_STATUS (*send_vdev_fils_enable_cmd)(wmi_unified_t wmi_handle,
-		    struct config_fils_params *param);
+			struct config_fils_params *param);
+
+QDF_STATUS (*extract_swfda_vdev_id)(wmi_unified_t wmi_handle, void *evt_buf,
+			uint32_t *vdev_id);
+
+QDF_STATUS (*send_fils_discovery_send_cmd)(wmi_unified_t wmi_handle,
+			struct fd_params *param);
 };
 
 struct target_abi_version {

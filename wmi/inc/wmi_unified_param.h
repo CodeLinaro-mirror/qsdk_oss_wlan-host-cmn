@@ -850,6 +850,18 @@ struct beacon_params {
 #endif
 
 /**
+ * struct fd_params - FD cmd parameter
+ * @vdev_id: vdev id
+ * @wbuf: FD buffer
+ * @frame_ctrl: frame control field
+ */
+struct fd_params {
+	uint8_t vdev_id;
+	qdf_nbuf_t wbuf;
+	uint16_t frame_ctrl;
+};
+
+/**
  * struct bcn_prb_template_params - beacon probe template parameter
  * @vdev_id: vdev id
  * @buf_len: Template length
@@ -4949,7 +4961,7 @@ typedef enum {
 	wmi_atf_peer_stats_event_id,
 	wmi_pdev_wds_entry_list_event_id,
 	wmi_debug_fatal_condition_eventid,
-
+	wmi_host_swfda_event_id,
 	wmi_events_max,
 } wmi_conv_event_id;
 

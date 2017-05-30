@@ -1612,6 +1612,39 @@ QDF_STATUS send_packet_log_disable_cmd_non_tlv(wmi_unified_t wmi_handle)
 }
 
 /**
+ *  send_fils_discovery_send_cmd_non_tlv() - WMI FILS Discovery send function
+ *
+ *  @param wmi_handle	: handle to WMI.
+ *  @param param		: pointer to hold FD send cmd parameter
+ *  @return QDF_STATUS_SUCCESS  on success and -ve on failure.
+ */
+QDF_STATUS send_fils_discovery_send_cmd_non_tlv(wmi_unified_t wmi_handle,
+				struct fd_params *param)
+{
+	wmi_fd_send_from_host_cmd_t  *cmd;
+	wmi_buf_t wmi_buf;
+	int fd_len = qdf_nbuf_len(param->wbuf);
+	int len = sizeof(wmi_fd_send_from_host_cmd_t);
+
+	wmi_buf = wmi_buf_alloc(wmi_handle, roundup(len,
+			sizeof(u_int32_t)));
+	if (!wmi_buf) {
+		qdf_print("%s: wmi_buf_alloc failed\n", __func__);
+		return QDF_STATUS_E_NOMEM;
+	}
+
+	cmd = (wmi_fd_send_from_host_cmd_t *)wmi_buf_data(wmi_buf);
+	cmd->vdev_id = param->vdev_id;
+	cmd->data_len = fd_len;
+	cmd->frag_ptr = qdf_nbuf_get_frag_paddr(param->wbuf, 0);
+	cmd->frame_ctrl = param->frame_ctrl;
+
+	wmi_unified_cmd_send(wmi_handle, wmi_buf, len, WMI_PDEV_SEND_FD_CMDID);
+
+	return QDF_STATUS_SUCCESS;
+}
+
+/**
  *  send_beacon_send_cmd_non_tlv() - WMI beacon send function
  *
  *  @param wmi_handle	  : handle to WMI.
@@ -6492,6 +6525,24 @@ static QDF_STATUS extract_pdev_reserve_ast_ev_param_non_tlv(
 }
 
 /**
+ * extract_swfda_vdev_id_non_tlv() - extract swfda vdev id from event
+ * @wmi_handle		: wmi handle
+ * @param evt_buf	: pointer to event buffer
+ * @param vdev_id	: Pointer to hold vdev id
+ *
+ * Return: 0 for success or error code
+ */
+static QDF_STATUS extract_swfda_vdev_id_non_tlv(wmi_unified_t wmi_handle,
+		void *evt_buf, uint32_t *vdev_id)
+{
+	wmi_host_swfda_event *swfda_event = (wmi_host_swfda_event *)evt_buf;
+
+	*vdev_id = swfda_event->vdev_id;
+
+	return QDF_STATUS_SUCCESS;
+}
+
+/**
  * extract_swba_vdev_map_non_tlv() - extract swba vdev map from event
  * @wmi_handle: wmi handle
  * @param evt_buf: pointer to event buffer
@@ -8321,6 +8372,8 @@ struct wmi_ops non_tlv_ops =  {
 	.send_wds_entry_list_cmd = send_wds_entry_list_cmd_non_tlv,
 	.extract_smartlog_event = extract_smartlog_event_non_tlv,
 	.send_vdev_fils_enable_cmd = send_vdev_fils_enable_cmd_non_tlv,
+	.extract_swfda_vdev_id = extract_swfda_vdev_id_non_tlv,
+	.send_fils_discovery_send_cmd = send_fils_discovery_send_cmd_non_tlv,
 };
 
 /**
@@ -8569,7 +8622,8 @@ static void populate_non_tlv_events_id(uint32_t *event_ids)
 					WMI_PDEV_WDS_ENTRY_LIST_EVENTID;
 	event_ids[wmi_debug_fatal_condition_eventid] =
 					WMI_DEBUG_FATAL_CONDITION_EVENTID;
-
+	event_ids[wmi_host_swfda_event_id] =
+					WMI_HOST_SWFDA_EVENTID;
 }
 
 /**
