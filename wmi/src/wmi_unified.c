@@ -777,16 +777,27 @@ GENERATE_DEBUG_WRITE_FUNCS(mgmt_event_log, wmi_mgmt_log_max_entry,
 static ssize_t debug_wmi_enable_write(struct file *file, const char __user *buf,
 					size_t count, loff_t *ppos)
 {
-	wmi_unified_t wmi_handle =
-		((struct seq_file *)file->private_data)->private;
-	int k, ret;
+    wmi_unified_t wmi_handle =	((struct seq_file *)file->private_data)->private;
+    int k, ret;
+    char *temp_buf = NULL;
 
-	ret = sscanf(buf, "%d", &k);
-	if ((ret != 1) || ((k != 0) && (k != 1)))
-		return -EINVAL;
+    temp_buf = (char *)kmalloc(count, GFP_KERNEL);
+    if(!temp_buf)
+        return -ENOMEM;
 
-	wmi_handle->log_info.wmi_logging_enable = k;
-	return count;
+    if(copy_from_user(temp_buf, buf, count)) {
+        kfree(temp_buf);
+        return -EFAULT;
+    }
+    temp_buf[count - 1] = '\0';
+    ret = sscanf(temp_buf, "%d", &k);
+    kfree(temp_buf);
+
+    if ((ret != 1) || ((k != 0) && (k != 1)))
+        return -EINVAL;
+
+    wmi_handle->log_info.wmi_logging_enable = k;
+    return count;
 }
 
 /**
