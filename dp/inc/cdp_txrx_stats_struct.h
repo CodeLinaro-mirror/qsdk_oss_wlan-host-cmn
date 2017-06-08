@@ -486,6 +486,12 @@ typedef enum _ol_ath_param_t {
 	OL_ATH_PARAM_TWICE_ANTENNA_GAIN = 355,
 	OL_ATH_PARAM_BEST_UL_HYST = 356,
 	OL_ATH_PARAM_TXACKTIMEOUT = 357,
+	/*
+	 * control rx batching in FW;
+	 *  bits 0-15 for time interval in which indications will be counted
+	 *  bits 16-31 for count of rx_indication after which batching to start
+	 */
+	OL_ATH_PARAM_RX_MITIGATION  = 358,
 } ol_ath_param_t;
 
 /*
