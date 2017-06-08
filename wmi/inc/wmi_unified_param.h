@@ -5083,6 +5083,7 @@ typedef enum {
 	wmi_pdev_param_soft_tx_chain_mask,
 	wmi_pdev_param_antenna_gain_half_db,
 	wmi_pdev_param_tx_ack_timeout,
+	wmi_pdev_param_rx_mitigation,
 
 	wmi_pdev_param_max,
 } wmi_conv_pdev_params_id;
