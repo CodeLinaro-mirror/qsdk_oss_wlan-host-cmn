@@ -675,6 +675,25 @@ QDF_STATUS wmi_unified_packet_log_disable_send(void *wmi_hdl)
 }
 
 /**
+ *  wmi_unified_fils_discovery_send_cmd() - WMI FILS discovery send function
+ *  @param wmi_handle	: handle to WMI.
+ *  @param macaddr		: MAC address
+ *  @param param		: pointer to hold FD send cmd parameter
+ *
+ *  Return: QDF_STATUS_SUCCESS on success and QDF_STATUS_E_FAILURE for failure
+ */
+QDF_STATUS wmi_unified_fils_discovery_send_cmd(void *wmi_hdl,
+				struct fd_params *param)
+{
+	wmi_unified_t wmi_handle = (wmi_unified_t) wmi_hdl;
+
+	if (wmi_handle->ops->send_fils_discovery_send_cmd)
+		return wmi_handle->ops->send_fils_discovery_send_cmd(wmi_handle, param);
+
+	return QDF_STATUS_E_FAILURE;
+}
+
+/**
  *  wmi_unified_beacon_send_cmd() - WMI beacon send function
  *  @param wmi_handle      : handle to WMI.
  *  @param macaddr        : MAC address
@@ -4219,6 +4238,23 @@ QDF_STATUS wmi_unified_vdev_set_fwtest_param_cmd_send(void *wmi_hdl,
 }
 
 /**
+ *  wmi_unified_vdev_config_fils_cmd_send(() - WMI config fils enable function
+ *  @param wmi_handle      : handle to WMI.
+ *  @param param    : pointer to hold config fils param
+ *
+ *  @return QDF_STATUS_SUCCESS on success and QDF_STATUS_E_FAILURE for failure
+ */
+QDF_STATUS wmi_unified_vdev_config_fils_cmd_send(void *wmi_hdl,
+				struct config_fils_params *param)
+{
+	wmi_unified_t wmi = (wmi_unified_t) wmi_hdl;
+
+	if (wmi->ops->send_vdev_fils_enable_cmd)
+		return wmi->ops->send_vdev_fils_enable_cmd(wmi, param);
+
+	return QDF_STATUS_E_FAILURE;
+}
+/**
  *  wmi_unified_vdev_config_ratemask_cmd_send() - WMI config ratemask function
  *  @param wmi_handle      : handle to WMI.
  *  @param param    : pointer to hold config ratemask param
@@ -5606,6 +5642,26 @@ QDF_STATUS wmi_extract_mgmt_tx_compl_param(void *wmi_hdl, void *evt_buf,
 		return wmi_handle->ops->extract_mgmt_tx_compl_param(wmi_handle,
 				evt_buf, param);
 
+
+	return QDF_STATUS_E_FAILURE;
+}
+
+/**
+ * wmi_extract_swfda_vdev_id() - extract swfda vdev id from event
+ * @wmi_handle		: wmi handle
+ * @param evt_buf	: pointer to event buffer
+ * @param vdev_map	: Pointer to hold vdev map
+ *
+ * Return: QDF_STATUS_SUCCESS on success and QDF_STATUS_E_FAILURE for failure
+ */
+QDF_STATUS wmi_extract_swfda_vdev_id(void *wmi_hdl, void *evt_buf,
+		uint32_t *vdev_id)
+{
+	wmi_unified_t wmi_handle = (wmi_unified_t) wmi_hdl;
+
+	if (wmi_handle->ops->extract_swfda_vdev_id)
+		return wmi_handle->ops->extract_swfda_vdev_id(wmi_handle,
+					evt_buf, vdev_id);
 
 	return QDF_STATUS_E_FAILURE;
 }

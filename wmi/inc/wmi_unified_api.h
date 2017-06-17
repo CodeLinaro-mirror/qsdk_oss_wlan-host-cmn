@@ -1316,4 +1316,13 @@ QDF_STATUS wmi_unified_send_smart_logging_fatal_cmd(void *wmi_hdl,
 QDF_STATUS wmi_extract_smartlog_ev(void *wmi_hdl, void *evt_buf,
 			struct wmi_debug_fatal_events_t *ev);
 
+QDF_STATUS wmi_unified_vdev_config_fils_cmd_send(void *wmi_hdl,
+				struct config_fils_params *param);
+
+QDF_STATUS wmi_extract_swfda_vdev_id(void *wmi_hdl, void *evt_buf,
+				uint32_t *vdev_id);
+
+QDF_STATUS wmi_unified_fils_discovery_send_cmd(void *wmi_hdl,
+				struct fd_params *param);
+
 #endif /* _WMI_UNIFIED_API_H_ */
