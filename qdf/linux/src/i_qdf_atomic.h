@@ -143,4 +143,14 @@ static inline int32_t __qdf_atomic_inc_return(__qdf_atomic_t *v)
 	return atomic_inc_return(v);
 }
 
+/**
+ * __qdf_atomic_dec_return() - return the decremented value of an atomic variable
+ * @v: A pointer to an opaque atomic variable
+ *
+ * Return: The current value of the variable
+ */
+static inline int32_t __qdf_atomic_dec_return(__qdf_atomic_t *v)
+{
+	return atomic_dec_return(v);
+}
 #endif
