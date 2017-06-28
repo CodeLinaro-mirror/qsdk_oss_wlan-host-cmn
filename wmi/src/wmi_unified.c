@@ -1892,8 +1892,9 @@ int wmi_unified_get_event_handler_ix(wmi_unified_t wmi_handle,
 {
 	uint32_t idx = 0;
 	int32_t invalid_idx = -1;
+	int32_t max_event_idx = qdf_atomic_read(&wmi_handle->max_event_idx);
 
-	for (idx = 0; (idx < wmi_handle->max_event_idx &&
+	for (idx = 0; (idx < max_event_idx &&
 		       idx < WMI_UNIFIED_MAX_EVENT); ++idx) {
 		if (wmi_handle->event_id[idx] == event_id &&
 		    wmi_handle->event_handler[idx] != NULL) {
@@ -1920,6 +1921,7 @@ int wmi_unified_register_event_handler(wmi_unified_t wmi_handle,
 {
 	uint32_t idx = 0;
 	uint32_t evt_id;
+	int32_t max_event_idx = 0;
 
 #ifdef WMI_TLV_AND_NON_TLV_SUPPORT
 	if (event_id >= wmi_events_max ||
@@ -1937,18 +1939,19 @@ int wmi_unified_register_event_handler(wmi_unified_t wmi_handle,
 		       __func__, evt_id);
 		return QDF_STATUS_E_FAILURE;
 	}
-	if (wmi_handle->max_event_idx == WMI_UNIFIED_MAX_EVENT) {
+	max_event_idx = qdf_atomic_inc_return(&wmi_handle->max_event_idx);
+	if (max_event_idx == WMI_UNIFIED_MAX_EVENT) {
+		qdf_atomic_dec(&wmi_handle->max_event_idx);
 		qdf_print("%s : no more event handlers 0x%x\n",
 		       __func__, evt_id);
 		return QDF_STATUS_E_FAILURE;
 	}
-	idx = wmi_handle->max_event_idx;
+	idx = max_event_idx - 1;
 	wmi_handle->event_handler[idx] = handler_func;
 	wmi_handle->event_id[idx] = evt_id;
 	qdf_spin_lock_bh(&wmi_handle->ctx_lock);
 	wmi_handle->ctx[idx] = rx_ctx;
 	qdf_spin_unlock_bh(&wmi_handle->ctx_lock);
-	wmi_handle->max_event_idx++;
 
 	return 0;
 }
@@ -1965,6 +1968,7 @@ int wmi_unified_unregister_event_handler(wmi_unified_t wmi_handle,
 {
 	uint32_t idx = 0;
 	uint32_t evt_id;
+	int32_t max_event_idx = 0;
 
 #ifdef WMI_TLV_AND_NON_TLV_SUPPORT
 	if (event_id >= wmi_events_max ||
@@ -1986,11 +1990,11 @@ int wmi_unified_unregister_event_handler(wmi_unified_t wmi_handle,
 	}
 	wmi_handle->event_handler[idx] = NULL;
 	wmi_handle->event_id[idx] = 0;
-	--wmi_handle->max_event_idx;
+	max_event_idx = qdf_atomic_dec_return(&wmi_handle->max_event_idx);
 	wmi_handle->event_handler[idx] =
-		wmi_handle->event_handler[wmi_handle->max_event_idx];
+		wmi_handle->event_handler[max_event_idx];
 	wmi_handle->event_id[idx] =
-		wmi_handle->event_id[wmi_handle->max_event_idx];
+		wmi_handle->event_id[max_event_idx];
 
 	return 0;
 }
@@ -2298,6 +2302,7 @@ void *wmi_unified_attach(void *scn_handle,
 	wmi_handle->scn_handle = scn_handle;
 	qdf_atomic_init(&wmi_handle->pending_cmds);
 	qdf_atomic_init(&wmi_handle->is_target_suspended);
+	qdf_atomic_init(&wmi_handle->max_event_idx);
 	wmi_runtime_pm_init(wmi_handle);
 	qdf_spinlock_create(&wmi_handle->eventq_lock);
 	qdf_nbuf_queue_init(&wmi_handle->event_queue);
