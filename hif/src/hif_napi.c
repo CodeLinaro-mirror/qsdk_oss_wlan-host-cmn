@@ -137,6 +137,32 @@ int hif_napi_create(struct hif_opaque_softc   *hif_ctx,
 }
 
 /**
+ * hif_napi_get_cemap() - returns the value of the created napi id
+ * @hif     : pointer to hif context
+ *
+ * Description:
+ *      Returns the value of the created napi id.
+ *
+ * Return:
+ * < 0: <should never happen>
+ * = 0: If napi object is not created.
+ * > 0: id of the created object (for multi-NAPI, number of objects created).
+ */
+
+uint32_t hif_napi_get_cemap(void *hif_ctx)
+{
+	struct hif_softc *hif = NULL;
+	struct qca_napi_data *napid = NULL;
+
+	hif = HIF_GET_SOFTC(hif_ctx);
+	if (hif)
+		napid = &(hif->napi_data);
+	if (napid)
+		return napid->ce_map;
+	return 0;
+}
+
+/**
  *
  * hif_napi_destroy() - destroys the NAPI structures for a given instance
  * @hif   : pointer to hif context
