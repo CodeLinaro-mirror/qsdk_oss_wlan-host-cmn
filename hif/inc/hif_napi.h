@@ -77,6 +77,8 @@ int hif_napi_destroy(struct hif_opaque_softc  *hif,
 		     uint8_t           id,
 		     int               force);
 
+uint32_t hif_napi_get_cemap(void *hif_ctx);
+
 struct qca_napi_data *hif_napi_get_all(struct hif_opaque_softc   *hif);
 
 int hif_napi_event(struct hif_opaque_softc     *hif,
