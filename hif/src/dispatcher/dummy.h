@@ -55,3 +55,4 @@ void hif_dummy_ipa_get_ce_resource(struct hif_softc *hif_sc,
 void hif_dummy_mask_interrupt_call(struct hif_softc *hif_sc);
 void hif_dummy_display_stats(struct hif_softc *hif_ctx);
 void hif_dummy_clear_stats(struct hif_softc *hif_ctx);
+QDF_STATUS hif_dummy_check_bus_link_state(struct hif_softc *hif_sc);

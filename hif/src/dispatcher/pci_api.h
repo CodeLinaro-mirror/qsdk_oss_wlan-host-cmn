@@ -51,3 +51,10 @@ void hif_pci_enable_power_management(struct hif_softc *hif_ctx,
 void hif_pci_disable_power_management(struct hif_softc *hif_ctx);
 void hif_pci_display_stats(struct hif_softc *hif_ctx);
 void hif_pci_clear_stats(struct hif_softc *hif_ctx);
+
+/*
+ * hif_pci_check_bus_link_state() - check the pcie bus link status
+ * @hif_hdl: opaque pointer to the hif context
+ * return: Status of the pcie bus link
+ */
+QDF_STATUS hif_pci_check_bus_link_state(struct hif_softc *hif_sc);

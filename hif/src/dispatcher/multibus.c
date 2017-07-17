@@ -55,6 +55,10 @@ static void hif_intialize_default_ops(struct hif_softc *hif_sc)
 		&hif_dummy_display_stats;
 	bus_ops->hif_clear_stats =
 		&hif_dummy_clear_stats;
+	/* To be filled by bus initialisation function */
+	bus_ops->hif_check_bus_link_state =
+		&hif_dummy_check_bus_link_state;
+
 }
 
 #define NUM_OPS (sizeof(struct hif_bus_ops) / sizeof(void *))
@@ -347,3 +351,14 @@ void hif_disable_power_management(struct hif_opaque_softc *hif_hdl)
 	hif_sc->bus_ops.hif_disable_power_management(hif_sc);
 }
 
+/*
+ * hif_check_bus_link_state() - check the bus link status
+ * @hif_hdl: opaque pointer to the hif context
+ * return: Status of the bus link
+ */
+QDF_STATUS hif_check_bus_link_state(struct hif_opaque_softc *hif_hdl)
+{
+	struct hif_softc *hif_sc = HIF_GET_SOFTC(hif_hdl);
+
+	return hif_sc->bus_ops.hif_check_bus_link_state(hif_sc);
+}

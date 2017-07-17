@@ -85,6 +85,7 @@ QDF_STATUS hif_initialize_pci_ops(struct hif_softc *hif_sc)
 		&hif_pci_display_stats;
 	bus_ops->hif_clear_stats =
 		&hif_pci_clear_stats;
+	bus_ops->hif_check_bus_link_state = &hif_pci_check_bus_link_state;
 
 	return QDF_STATUS_SUCCESS;
 }

@@ -284,3 +284,14 @@ void hif_dummy_display_stats(struct hif_softc *hif_ctx)
  */
 void hif_dummy_clear_stats(struct hif_softc *hif_ctx)
 {}
+
+/**
+ * hif_dummy_check_bus_link_state - dummy call
+ * hif_sc: hif context
+ *
+ * Return: QDF_STATUS_SUCCESS
+ */
+QDF_STATUS hif_dummy_check_bus_link_state(struct hif_softc *hif_sc)
+{
+	return QDF_STATUS_SUCCESS;
+}

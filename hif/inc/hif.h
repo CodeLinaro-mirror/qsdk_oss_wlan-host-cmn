@@ -642,6 +642,7 @@ uint32_t hif_get_desc_trace_enabled(struct hif_opaque_softc *hif_hdl);
 ssize_t hif_dump_desc_trace_buf(struct device *dev,
                                struct device_attribute *attr, char *buf);
 #endif /* OL_ATH_CE_DEBUG */
+QDF_STATUS hif_check_bus_link_state(struct hif_opaque_softc *hif_hdl);
 #ifdef __cplusplus
 }
 #endif

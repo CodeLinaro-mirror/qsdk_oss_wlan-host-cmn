@@ -732,6 +732,12 @@ void htc_global_credit_flow_enable(void);
 bool htc_can_suspend_link(HTC_HANDLE HTCHandle);
 void htc_vote_link_down(HTC_HANDLE HTCHandle);
 void htc_vote_link_up(HTC_HANDLE HTCHandle);
+/*
+ * htc_check_bus_link_state() - check the bus link status
+ * @htc_handle: pointer to htc handle
+ * return: Status of the bus link
+ */
+QDF_STATUS htc_check_bus_link_state(HTC_HANDLE htc_handle);
 #ifdef IPA_OFFLOAD
 void htc_ipa_get_ce_resource(HTC_HANDLE htc_handle,
 			     qdf_dma_addr_t *ce_sr_base_paddr,

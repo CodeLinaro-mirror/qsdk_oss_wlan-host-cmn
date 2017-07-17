@@ -3610,6 +3610,32 @@ void hif_pci_irq_disable(struct hif_softc *scn, int ce_id)
 	Q_TARGET_ACCESS_BEGIN(scn);
 }
 
+/**
+ * hif_check_bus_link_state(): check bus
+ *
+ * This function checks the bus link status
+ *
+ * @scn: soft_sc struct
+ * Return: IO Error/Success
+ */
+QDF_STATUS hif_pci_check_bus_link_state(struct hif_softc *scn)
+{
+	int ret = QDF_STATUS_SUCCESS;
+	uint16_t device_id;
+	struct hif_pci_softc *sc = HIF_GET_PCI_SOFTC(scn);
+
+	pci_read_config_word(sc->pdev, PCI_DEVICE_ID, &device_id);
+	if (device_id != sc->devid)  {
+		HIF_ERROR(
+		   "%s: dev id mismatch, config id = 0x%x, probing id = 0x%x",
+		   __func__, device_id, sc->devid);
+		/* pci link is down, so returning with error code */
+		return QDF_STATUS_E_IO;
+	}
+
+	return ret;
+}
+
 #ifdef FEATURE_RUNTIME_PM
 
 void hif_pm_runtime_get_noresume(struct hif_opaque_softc *hif_ctx)

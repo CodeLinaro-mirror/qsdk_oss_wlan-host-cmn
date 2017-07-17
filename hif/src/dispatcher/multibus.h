@@ -74,6 +74,7 @@ struct hif_bus_ops {
 	void (*hif_disable_power_management)(struct hif_softc *hif_ctx);
 	void (*hif_display_stats)(struct hif_softc *hif_ctx);
 	void (*hif_clear_stats)(struct hif_softc *hif_ctx);
+	QDF_STATUS (*hif_check_bus_link_state)(struct hif_softc *hif_sc);
 };
 
 #ifdef HIF_SNOC

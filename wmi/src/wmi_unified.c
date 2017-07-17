@@ -1821,6 +1821,11 @@ int wmi_unified_cmd_send(wmi_unified_t wmi_handle, wmi_buf_t buf, uint32_t len,
 			WMI_MAX_CMDS);
 		QDF_TRACE(QDF_MODULE_ID_WMI, QDF_TRACE_LEVEL_ERROR,
 		    "%s: HOST TRIGERRING TARGET ASSERT", __func__);
+		if ((htc_check_bus_link_state(wmi_handle->htc_handle))
+						!= QDF_STATUS_SUCCESS) {
+			QDF_TRACE(QDF_MODULE_ID_WMI, QDF_TRACE_LEVEL_FATAL,
+				"%s: HIF Bus link is down\n", __func__);
+		}
 		/*Max commands reached it could be case of target not reaping the
 		* commands hence call wmi_stop and then target failure to collect
 		* FW dumps*/
