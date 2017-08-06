@@ -8894,6 +8894,8 @@ static void populate_pdev_param_non_tlv(uint32_t *pdev_param)
 		WMI_PDEV_PARAM_TX_ACK_TIMEOUT;
 	pdev_param[wmi_pdev_param_rx_mitigation] =
 		WMI_PDEV_PARAM_RX_INDICATION_MITIGATION;
+	pdev_param[wmi_pdev_param_dyn_auto_burst] =
+		WMI_PDEV_PARAM_DYNAMIC_AUTO_BURST_ENABLE;
 }
 
 /**

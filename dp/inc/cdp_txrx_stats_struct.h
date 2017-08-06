@@ -492,6 +492,7 @@ typedef enum _ol_ath_param_t {
 	 *  bits 16-31 for count of rx_indication after which batching to start
 	 */
 	OL_ATH_PARAM_RX_MITIGATION  = 358,
+        OL_ATH_PARAM_DYN_AUTO_BURST = 359,
 } ol_ath_param_t;
 
 /*
