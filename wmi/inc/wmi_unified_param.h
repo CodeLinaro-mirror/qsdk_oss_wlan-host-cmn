@@ -4970,6 +4970,7 @@ typedef enum {
 	wmi_pdev_wds_entry_list_event_id,
 	wmi_debug_fatal_condition_eventid,
 	wmi_host_swfda_event_id,
+	wmi_esp_estimate_event_id,
 	wmi_events_max,
 } wmi_conv_event_id;
 
@@ -5115,7 +5116,7 @@ typedef enum {
 	wmi_pdev_param_tx_ack_timeout,
 	wmi_pdev_param_rx_mitigation,
 	wmi_pdev_param_dyn_auto_burst,
-
+	wmi_pdev_param_esp_indication_period,
 	wmi_pdev_param_max,
 } wmi_conv_pdev_params_id;
 
@@ -6900,6 +6901,15 @@ enum wmi_userspace_log_level {
 typedef struct {
     A_UINT32 tx_mu_transmitted;
 } wmi_host_peer_txmu_cnt_event;
+
+
+/*
+ * struct wmi_host_esp_estimation_event
+ * @ac_airtime_percentage - Estimated Airtime
+ */
+typedef struct {
+	A_UINT32 ac_airtime_percentage;
+} wmi_host_esp_estimation_event;
 
 /*
  * struct wmi_peer_gid_userpos_list_event

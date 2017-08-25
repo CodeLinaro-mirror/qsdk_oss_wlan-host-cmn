@@ -1175,6 +1175,9 @@ QDF_STATUS wmi_extract_mu_db_entry(void *wmi_hdl, void *evt_buf,
 QDF_STATUS wmi_extract_mumimo_tx_count_ev_param(void *wmi_hdl, void *evt_buf,
 		wmi_host_peer_txmu_cnt_event *param);
 
+QDF_STATUS wmi_extract_esp_estimate_ev_param(void *wmi_hdl, void *evt_buf,
+		wmi_host_esp_estimation_event *param);
+
 QDF_STATUS wmi_extract_peer_gid_userpos_list_ev_param(void *wmi_hdl, void *evt_buf,
 		wmi_host_peer_gid_userpos_list_event *param);
 

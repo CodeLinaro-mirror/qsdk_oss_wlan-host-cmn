@@ -6365,6 +6365,24 @@ QDF_STATUS extract_mumimo_tx_count_ev_param_non_tlv(wmi_unified_t wmi_handle,
 }
 
 /**
+ * extract_esp_estimation_ev_param_non_tlv() - extract air time from event
+ * @wmi_handle: wmi handle
+ * @param evt_buf: pointer to event buffer
+ * @param param: Pointer to hold esp event
+ *
+ * Return: 0 for success or error code
+ */
+QDF_STATUS extract_esp_estimation_ev_param_non_tlv(wmi_unified_t wmi_handle,
+			void *evt_buf, wmi_host_esp_estimation_event *param)
+{
+	wmi_esp_estimation_event *event = (wmi_esp_estimation_event *)evt_buf;
+
+	param->ac_airtime_percentage = event->ac_airtime_percentage;
+
+	return QDF_STATUS_SUCCESS;
+}
+
+/**
  * extract_peer_gid_userpos_list_ev_param_non_tlv() - extract gid user position from event
  * @wmi_handle: wmi handle
  * @param evt_buf: pointer to event buffer
@@ -8405,6 +8423,8 @@ struct wmi_ops non_tlv_ops =  {
 	.send_vdev_fils_enable_cmd = send_vdev_fils_enable_cmd_non_tlv,
 	.extract_swfda_vdev_id = extract_swfda_vdev_id_non_tlv,
 	.send_fils_discovery_send_cmd = send_fils_discovery_send_cmd_non_tlv,
+	.extract_esp_estimation_ev_param =
+				extract_esp_estimation_ev_param_non_tlv,
 };
 
 /**
@@ -8655,6 +8675,8 @@ static void populate_non_tlv_events_id(uint32_t *event_ids)
 					WMI_DEBUG_FATAL_CONDITION_EVENTID;
 	event_ids[wmi_host_swfda_event_id] =
 					WMI_HOST_SWFDA_EVENTID;
+	event_ids[wmi_esp_estimate_event_id] =
+					WMI_ESP_ESTIMATE_EVENTID;
 }
 
 /**
@@ -8844,6 +8866,8 @@ static void populate_pdev_param_non_tlv(uint32_t *pdev_param)
 		WMI_PDEV_PARAM_ATF_PEER_STATS;
 	pdev_param[wmi_pdev_param_soft_tx_chain_mask] =
 		WMI_PDEV_PARAM_SOFT_TX_CHAIN_MASK;
+	pdev_param[wmi_pdev_param_esp_indication_period] =
+		WMI_PDEV_PARAM_ESP_INDICATION_PERIOD;
 	pdev_param[wmi_pdev_param_rfkill_enable] = WMI_UNAVAILABLE_PARAM;
 	pdev_param[wmi_pdev_param_hw_rfkill_config] = WMI_UNAVAILABLE_PARAM;
 	pdev_param[wmi_pdev_param_low_power_rf_enable] = WMI_UNAVAILABLE_PARAM;
