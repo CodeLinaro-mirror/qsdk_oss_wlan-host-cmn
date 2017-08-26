@@ -206,6 +206,8 @@ struct ol_ath_radiostats {
 	A_UINT32    rx_looplimit_start;
 	A_UINT32    rx_looplimit_end;
 	A_UINT8     ap_stats_tx_cal_enable;
+	A_UINT8     self_bss_util;
+	A_UINT8     obss_util;
 	A_UINT32    tgt_asserts;
 	A_INT16     chan_nf;
 	A_UINT32    rx_last_msdu_unset_cnt;
@@ -498,6 +500,7 @@ typedef enum _ol_ath_param_t {
 	OL_ATH_PARAM_ESP_AIRTIME = 361,
 	OL_ATH_PARAM_ESP_PPDU_DURATION = 362,
 #endif
+	OL_ATH_PARAM_MAX_CLIENTS_PER_RADIO = 363,
 } ol_ath_param_t;
 
 /*
