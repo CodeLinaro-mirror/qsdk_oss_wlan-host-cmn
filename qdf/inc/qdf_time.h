@@ -35,7 +35,53 @@
 
 #include <i_qdf_time.h>
 
+typedef __qdf_ktime_t qdf_ktime_t;
 typedef __qdf_time_t qdf_time_t;
+
+/**
+ * qdf_ktime_sub - subtract two ktime_t variables
+ * @lhs: minuend
+ * @rhs: subtrahend
+ *
+ * Return: remainder of subtraction in ktime_t format
+ */
+static inline qdf_ktime_t qdf_ktime_sub(const qdf_ktime_t lhs,
+		const qdf_ktime_t rhs)
+{
+	return __qdf_ktime_sub(lhs, rhs);
+}
+
+/**
+ * qdf_ktime_to_us - convert ktime format to milliseconds
+ * @kt: ktime_t variable
+ *
+ * Return: 64 bit variable conversion
+ */
+static inline int64_t qdf_ktime_to_ms(const qdf_ktime_t kt)
+{
+	return __qdf_ktime_to_ms(kt);
+}
+
+/**
+ * qdf_ktime_to_us - convert ktime format to microseconds
+ * @kt: ktime_t variable
+ *
+ * Return: 64 bit variable conversion
+ */
+static inline int64_t qdf_ktime_to_us(const qdf_ktime_t kt)
+{
+	return __qdf_ktime_to_us(kt);
+}
+
+/**
+ * qdf_get_ktime_real - get the real (wall-) time in ktime_t format
+ *
+ * Return: ktime_t
+ */
+static inline qdf_ktime_t qdf_ktime_get_real(void)
+{
+	return __qdf_ktime_get_real();
+}
 
 /**
  * qdf_system_ticks - Count the number of ticks elapsed from the time when

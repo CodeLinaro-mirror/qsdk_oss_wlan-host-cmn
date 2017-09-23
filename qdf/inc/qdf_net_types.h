@@ -39,6 +39,14 @@
 /* Extended Traffic ID  passed to target if the TID is unknown */
 #define QDF_NBUF_TX_EXT_TID_INVALID     0x1f
 
+/*
+ * TID Categories
+ */
+#define QDF_TID_BE 0
+#define QDF_TID_BK 1
+#define QDF_TID_VI 5
+#define QDF_TID_VO 6
+
 /**
  * qdf_nbuf_exemption_type - QDF net buf exemption types for encryption
  * @QDF_NBUF_EXEMPT_NO_EXEMPTION: No exemption

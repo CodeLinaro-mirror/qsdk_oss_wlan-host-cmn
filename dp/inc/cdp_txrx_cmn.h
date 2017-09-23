@@ -49,7 +49,51 @@
  *
  *****************************************************************************/
 
- /**
+/**
+ * ol_txrx_pkt_direction - Packet Direction
+ * @rx_direction: rx path packet
+ * @tx_direction: tx path packet
+ */
+enum ol_txrx_pkt_direction {
+    rx_direction = 1,
+    tx_direction = 0,
+};
+
+/**
+ * ol_txrx_nbuf_classify - Packet classification object
+ * @peer_id  : unique peer identifier from fw
+ * @tid      : traffic identifier(could be overridden)
+ * @pkt_tid  : traffic identifier(cannot be overridden)
+ * @pkt_tos  : ip header tos value
+ * @pkt_dscp : ip header dscp value
+ * @is_mcast : multicast pkt check
+ * @is_eap   : eapol pkt check
+ * @is_arp   : arp pkt check
+ * @is_tcp   : tcp pkt check
+ * @is_dhcp  : dhcp pkt check
+ * @is_igmp  : igmp pkt check
+ * @is_ipv4  : ip version 4 pkt check
+ * @is_ipv6  : ip version 6 pkt check
+ */
+struct ol_txrx_nbuf_classify {
+    uint16_t peer_id;
+    uint8_t tid;
+    uint8_t pkt_tid; /* Unmodified Packet TID */
+    uint8_t pkt_tos; /* Unmodified Packet Tos */
+    uint8_t pkt_dscp; /* Unmodified Packet dscp */
+    uint8_t tos;
+    uint8_t dscp;
+    uint8_t is_mcast;
+    uint8_t is_eap;
+    uint8_t is_arp;
+    uint8_t is_tcp;
+    uint8_t is_dhcp;
+    uint8_t is_igmp;
+    uint8_t is_ipv4;
+    uint8_t is_ipv6;
+};
+
+/**
  * ol_txrx_pdev_handle - opaque handle for txrx physical device
  * object
  */
@@ -116,6 +160,18 @@ enum wlan_op_mode {
  */
 typedef qdf_nbuf_t (*ol_txrx_tx_fp)(ol_txrx_vdev_handle data_vdev,
 				    qdf_nbuf_t msdu_list);
+/**
+ * ol_txrx_classify_fp - Txrx packet classifier function
+ * @data_vdev - handle to the virtual device object
+ * @ol_txrx_pkt_direction- classification required in tx or rx path
+ * @nbuf_class - classification object
+ * @msdu_list - list of network buffers
+ */
+typedef void (*ol_txrx_classify_fp)(ol_txrx_vdev_handle data_vdev,
+					qdf_nbuf_t msdu_list,
+					enum ol_txrx_pkt_direction,
+					struct ol_txrx_nbuf_classify *nbuf_class);
+
 /**
  * ol_txrx_tx_flow_control_fp - tx flow control notification
  * function from txrx to OS shim
@@ -221,6 +277,8 @@ struct ol_txrx_ops {
 		ol_txrx_rx_mon_fp       mon;
 	} rx;
 
+	/* tx/rx Classify function */
+	ol_txrx_classify_fp txrxclassify;
 	/* proxy arp function pointer - specified by OS shim, stored by txrx */
 	ol_txrx_proxy_arp_fp      proxy_arp;
 };

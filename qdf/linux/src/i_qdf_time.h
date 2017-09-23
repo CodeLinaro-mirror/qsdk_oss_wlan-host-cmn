@@ -39,7 +39,50 @@
 #include <net/cnss.h>
 #endif
 
+typedef ktime_t __qdf_ktime_t;
+
 typedef unsigned long __qdf_time_t;
+
+/**
+ * __qdf_ktime_get_real() - get system ticks
+ *
+ * Return: ktime_t
+ */
+static inline __qdf_ktime_t __qdf_ktime_sub(const __qdf_ktime_t lhs,
+		const __qdf_ktime_t rhs)
+{
+	return ktime_sub(lhs, rhs);
+}
+
+/**
+ * __qdf_ktime_to_us() - Convert ktime to milliseconds
+ *
+ * Return: ktime_t
+ */
+static inline int64_t __qdf_ktime_to_ms(__qdf_ktime_t kt)
+{
+	return ktime_to_ms(kt);
+}
+
+/**
+ * __qdf_ktime_to_us() - Convert ktime to microseconds
+ *
+ * Return: ktime_t
+ */
+static inline int64_t __qdf_ktime_to_us(__qdf_ktime_t kt)
+{
+	return ktime_to_us(kt);
+}
+
+/**
+ * __qdf_ktime_get_real() - get system ticks
+ *
+ * Return: ktime_t
+ */
+static inline __qdf_ktime_t __qdf_ktime_get_real(void)
+{
+	return ktime_get_real();
+}
 
 /**
  * __qdf_system_ticks() - get system ticks
