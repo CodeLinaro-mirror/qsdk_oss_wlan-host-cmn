@@ -518,6 +518,9 @@ typedef enum _ol_ath_param_t {
 #if OL_ATH_SMART_LOGGING
 	OL_ATH_PARAM_SMARTLOG_P1PINGFAIL = 376,
 #endif /* OL_ATH_SMART_LOGGING */
+#if ATH_PARAMETER_API
+	OL_ATH_PARAM_PAPI_ENABLE = 377,
+#endif
 } ol_ath_param_t;
 
 /*
