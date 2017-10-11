@@ -105,6 +105,16 @@ static inline int qdf_spin_trylock_bh(qdf_spinlock_t *lock)
 int qdf_spin_trylock_bh_outline(qdf_spinlock_t *lock);
 
 /**
+ * qdf_spin_trylock() - spin trylock bottomhalf
+ * @lock: spinlock object
+ * Return: int
+ */
+static inline int qdf_spin_trylock(qdf_spinlock_t *lock)
+{
+	return __qdf_spin_trylock(lock);
+}
+
+/**
  * qdf_spin_lock_bh() - locks the spinlock mutex in soft irq context
  * @lock: spinlock object pointer
  * Return: none
