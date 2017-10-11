@@ -257,6 +257,19 @@ static inline int __qdf_spin_trylock_bh(__qdf_spinlock_t *lock)
 	}
 }
 
+
+/**
+ * __qdf_spin_trylock() - spin trylock
+ * @lock: spinlock object
+ *
+ * Retrun: int
+ */
+static inline int __qdf_spin_trylock(__qdf_spinlock_t *lock)
+{
+	return spin_trylock(&lock->spinlock);
+}
+
+
 /**
  * __qdf_spin_lock_bh() - Acquire the spinlock and disable bottom halves
  * @lock: Lock object
