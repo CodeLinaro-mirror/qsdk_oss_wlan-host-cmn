@@ -568,6 +568,14 @@ hif_pm_runtime_prevent_suspend_timeout(struct hif_opaque_softc *ol_sc,
 { return 0; }
 #endif
 
+#ifdef HIF_PCI
+int hif_addr_in_boundary(hif_handle_t *hif_device, A_UINT32 offset);
+#else
+static inline int hif_addr_in_boundary(hif_handle_t *hif_device, A_UINT32 offset)
+{
+	return 0;
+}
+#endif
 void hif_enable_power_management(struct hif_opaque_softc *hif_ctx,
 				 bool is_packet_log_enabled);
 void hif_disable_power_management(struct hif_opaque_softc *hif_ctx);

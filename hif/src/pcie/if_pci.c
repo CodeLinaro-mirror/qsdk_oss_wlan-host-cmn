@@ -2118,6 +2118,7 @@ int hif_enable_pci(struct hif_pci_softc *sc,
 	}
 	sc->mem = mem;
 	sc->pdev = pdev;
+	sc->mem_len = pci_resource_len(pdev, BAR_NUM);
 	sc->dev = &pdev->dev;
 	sc->devid = id->device;
 	sc->cacheline_sz = dma_get_cache_alignment();
@@ -4070,3 +4071,27 @@ void hif_runtime_lock_deinit(struct hif_opaque_softc *hif_ctx,
 }
 
 #endif /* FEATURE_RUNTIME_PM */
+
+/* hif_addr_in_boundary() - API to check if addr is with in PCIE BAR range
+ * @hif_device:  context of cd
+ * @offset: offset from PCI BAR mapped base address.
+ *
+ * API determines if address to be accessed is with in range or out
+ * of bound.
+ *
+ * Return: success if address is with in PCI BAR range.
+ */
+int hif_addr_in_boundary(hif_handle_t *hif_device, A_UINT32 offset)
+{
+    struct HIF_CE_state *hif_state;
+    struct hif_pci_softc *sc;
+
+    hif_state = (struct HIF_CE_state *)hif_device;
+    sc =  HIF_GET_PCI_SOFTC(hif_state);
+    if (unlikely(offset > sc->mem_len)) {
+        qdf_print("Avoid reading mmio out of bounds at 0x%08x (max 0x%08zx)\n",
+                   offset, sc->mem_len);
+        return -EINVAL;
+    }
+    return 0;
+}
