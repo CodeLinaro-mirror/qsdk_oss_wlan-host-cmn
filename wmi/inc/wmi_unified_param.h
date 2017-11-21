@@ -1109,6 +1109,7 @@ struct scan_start_params {
 	uint8_t *ie_data;
 	int passive_flag;
 #endif
+	uint32_t scan_offset_time;
 };
 
 /**
