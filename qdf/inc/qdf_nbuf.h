@@ -203,20 +203,6 @@ qdf_nbuf_unmap(qdf_device_t osdev, qdf_nbuf_t buf, qdf_dma_dir_t dir)
 	__qdf_nbuf_unmap(osdev, buf, dir);
 }
 
-static inline QDF_STATUS
-qdf_nbuf_map_nbytes(qdf_device_t osdev, qdf_nbuf_t buf,
-		qdf_dma_dir_t dir, int nbytes)
-{
-	return __qdf_nbuf_map_nbytes(osdev, buf, dir, nbytes);
-}
-
-static inline void
-qdf_nbuf_unmap_nbytes(qdf_device_t osdev,
-	qdf_nbuf_t buf, qdf_dma_dir_t dir, int nbytes)
-{
-	__qdf_nbuf_unmap_nbytes(osdev, buf, dir, nbytes);
-}
-
 #ifndef REMOVE_INIT_DEBUG_CODE
 static inline void
 qdf_nbuf_sync_for_cpu(qdf_device_t osdev, qdf_nbuf_t buf, qdf_dma_dir_t dir)
@@ -231,24 +217,10 @@ qdf_nbuf_map_single(qdf_device_t osdev, qdf_nbuf_t buf, qdf_dma_dir_t dir)
 	return __qdf_nbuf_map_single(osdev, buf, dir);
 }
 
-static inline QDF_STATUS
-qdf_nbuf_map_nbytes_single(
-	qdf_device_t osdev, qdf_nbuf_t buf, qdf_dma_dir_t dir, int nbytes)
-{
-	return __qdf_nbuf_map_nbytes_single(osdev, buf, dir, nbytes);
-}
-
 static inline void
 qdf_nbuf_unmap_single(qdf_device_t osdev, qdf_nbuf_t buf, qdf_dma_dir_t dir)
 {
 	__qdf_nbuf_unmap_single(osdev, buf, dir);
-}
-
-static inline void
-qdf_nbuf_unmap_nbytes_single(
-	qdf_device_t osdev, qdf_nbuf_t buf, qdf_dma_dir_t dir, int nbytes)
-{
-	return __qdf_nbuf_unmap_nbytes_single(osdev, buf, dir, nbytes);
 }
 
 static inline int qdf_nbuf_get_num_frags(qdf_nbuf_t buf)

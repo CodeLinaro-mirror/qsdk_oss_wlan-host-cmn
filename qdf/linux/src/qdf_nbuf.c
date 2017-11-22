@@ -369,11 +369,17 @@ QDF_STATUS
 __qdf_nbuf_map_single(qdf_device_t osdev, qdf_nbuf_t buf, qdf_dma_dir_t dir)
 {
 	qdf_dma_addr_t paddr;
+	size_t len = 0;
+
+	if (dir == QDF_DMA_TO_DEVICE)
+		len = skb_headlen(buf);
+	else
+		len = skb_end_pointer(buf) - buf->data;
 
 	/* assume that the OS only provides a single fragment */
 	QDF_NBUF_CB_PADDR(buf) = paddr =
 		dma_map_single(osdev->dev, buf->data,
-				skb_end_pointer(buf) - buf->data, dir);
+				len, dir);
 	return dma_mapping_error(osdev->dev, paddr)
 		? QDF_STATUS_E_FAILURE
 		: QDF_STATUS_SUCCESS;
@@ -398,8 +404,15 @@ void __qdf_nbuf_unmap_single(qdf_device_t osdev, qdf_nbuf_t buf,
 void __qdf_nbuf_unmap_single(qdf_device_t osdev, qdf_nbuf_t buf,
 					qdf_dma_dir_t dir)
 {
+	size_t len = 0;
+
+	if (dir == QDF_DMA_TO_DEVICE)
+		len = skb_headlen(buf);
+	else
+		len = skb_end_pointer(buf) - buf->data;
+
 	dma_unmap_single(osdev->dev, QDF_NBUF_CB_PADDR(buf),
-			 skb_end_pointer(buf) - buf->data, dir);
+			 len, dir);
 }
 #endif
 EXPORT_SYMBOL(__qdf_nbuf_unmap_single);
@@ -1454,6 +1467,7 @@ __qdf_nbuf_dmamap_create(qdf_device_t osdev, __qdf_dma_map_t *dmap)
 	return error;
 }
 EXPORT_SYMBOL(__qdf_nbuf_dmamap_create);
+
 /**
  * __qdf_nbuf_dmamap_destroy() - delete a dma map
  * @osdev: qdf device handle
@@ -1467,144 +1481,6 @@ __qdf_nbuf_dmamap_destroy(qdf_device_t osdev, __qdf_dma_map_t dmap)
 	kfree(dmap);
 }
 EXPORT_SYMBOL(__qdf_nbuf_dmamap_destroy);
-
-/**
- * __qdf_nbuf_map_nbytes_single() - map nbytes
- * @osdev: os device
- * @buf: buffer
- * @dir: direction
- * @nbytes: number of bytes
- *
- * Return: QDF_STATUS
- */
-#ifdef A_SIMOS_DEVHOST
-QDF_STATUS __qdf_nbuf_map_nbytes_single(
-		qdf_device_t osdev, struct sk_buff *buf,
-		 qdf_dma_dir_t dir, int nbytes)
-{
-	qdf_dma_addr_t paddr;
-
-	QDF_NBUF_CB_PADDR(buf) = paddr = buf->data;
-	return QDF_STATUS_SUCCESS;
-}
-EXPORT_SYMBOL(__qdf_nbuf_map_nbytes_single);
-#else
-QDF_STATUS __qdf_nbuf_map_nbytes_single(
-		qdf_device_t osdev, struct sk_buff *buf,
-		 qdf_dma_dir_t dir, int nbytes)
-{
-	qdf_dma_addr_t paddr;
-
-	/* assume that the OS only provides a single fragment */
-	QDF_NBUF_CB_PADDR(buf) = paddr =
-		dma_map_single(osdev->dev, buf->data,
-			nbytes, dir);
-	return dma_mapping_error(osdev->dev, paddr) ?
-		QDF_STATUS_E_FAULT : QDF_STATUS_SUCCESS;
-}
-EXPORT_SYMBOL(__qdf_nbuf_map_nbytes_single);
-#endif
-/**
- * __qdf_nbuf_unmap_nbytes_single() - unmap nbytes
- * @osdev: os device
- * @buf: buffer
- * @dir: direction
- * @nbytes: number of bytes
- *
- * Return: none
- */
-#if defined(A_SIMOS_DEVHOST)
-void
-__qdf_nbuf_unmap_nbytes_single(
-	qdf_device_t osdev, struct sk_buff *buf, qdf_dma_dir_t dir, int nbytes)
-{
-	return;
-}
-EXPORT_SYMBOL(__qdf_nbuf_unmap_nbytes_single);
-
-#else
-void
-__qdf_nbuf_unmap_nbytes_single(
-	qdf_device_t osdev, struct sk_buff *buf, qdf_dma_dir_t dir, int nbytes)
-{
-	if (0 ==  QDF_NBUF_CB_PADDR(buf)) {
-		qdf_print("ERROR: NBUF mapped physical address is NULL\n");
-		return;
-	}
-	dma_unmap_single(osdev->dev, QDF_NBUF_CB_PADDR(buf),
-			nbytes, dir);
-}
-EXPORT_SYMBOL(__qdf_nbuf_unmap_nbytes_single);
-#endif
-/**
- * __qdf_nbuf_map_nbytes() - get the dma map of the nbuf
- * @osdev: os device
- * @skb: skb handle
- * @dir: dma direction
- * @nbytes: number of bytes to be mapped
- *
- * Return: QDF_STATUS
- */
-#ifdef QDF_OS_DEBUG
-QDF_STATUS
-__qdf_nbuf_map_nbytes(
-	qdf_device_t osdev,
-	struct sk_buff *skb,
-	qdf_dma_dir_t dir,
-	int nbytes)
-{
-	struct skb_shared_info  *sh = skb_shinfo(skb);
-	qdf_assert((dir == QDF_DMA_TO_DEVICE) || (dir == QDF_DMA_FROM_DEVICE));
-
-	/*
-	 * Assume there's only a single fragment.
-	 * To support multiple fragments, it would be necessary to change
-	 * adf_nbuf_t to be a separate object that stores meta-info
-	 * (including the bus address for each fragment) and a pointer
-	 * to the underlying sk_buff.
-	 */
-	qdf_assert(sh->nr_frags == 0);
-
-	return __qdf_nbuf_map_nbytes_single(osdev, skb, dir, nbytes);
-}
-EXPORT_SYMBOL(__qdf_nbuf_map_nbytes);
-#else
-QDF_STATUS
-__qdf_nbuf_map_nbytes(
-	qdf_device_t osdev,
-	struct sk_buff *skb,
-	qdf_dma_dir_t dir,
-	int nbytes)
-{
-	return __qdf_nbuf_map_nbytes_single(osdev, skb, dir, nbytes);
-}
-EXPORT_SYMBOL(__qdf_nbuf_map_nbytes);
-#endif
-/**
- * __qdf_nbuf_unmap_nbytes() - to unmap a previously mapped buf
- * @osdev: OS device
- * @skb: skb handle
- * @dir: direction
- * @nbytes: number of bytes
- *
- * Return: none
- */
-void
-__qdf_nbuf_unmap_nbytes(
-	qdf_device_t osdev,
-	struct sk_buff *skb,
-	qdf_dma_dir_t dir,
-	int nbytes)
-{
-	qdf_assert((dir == QDF_DMA_TO_DEVICE) || (dir == QDF_DMA_FROM_DEVICE));
-
-	/*
-	 * Assume there's a single fragment.
-	 * If this is not true, the assertion in __adf_nbuf_map will catch it.
-	 */
-	__qdf_nbuf_unmap_nbytes_single(osdev, skb, dir, nbytes);
-}
-EXPORT_SYMBOL(__qdf_nbuf_unmap_nbytes);
 
 /**
  * __qdf_nbuf_dma_map_info() - return the dma map info
