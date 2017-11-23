@@ -515,6 +515,9 @@ typedef enum _ol_ath_param_t {
 	OL_ATH_PARAM_CBS_WAIT_TIME = 373,
 	OL_ATH_PARAM_CBS_REST_TIME = 374,
 	OL_ATH_PARAM_CBS_CSA = 375,
+#if OL_ATH_SMART_LOGGING
+	OL_ATH_PARAM_SMARTLOG_P1PINGFAIL = 376,
+#endif /* OL_ATH_SMART_LOGGING */
 } ol_ath_param_t;
 
 /*
