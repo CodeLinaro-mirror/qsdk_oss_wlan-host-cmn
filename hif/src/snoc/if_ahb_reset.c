@@ -40,7 +40,10 @@
 #include <linux/reset.h>
 #endif
 
-/**
+
+extern int32_t ipq4019_20_targ_clk;
+
+/*
  * clk_enable_disable() -  Enable/disable clock
  * @dev : pointer to device structure
  * @str : clock name
@@ -180,6 +183,13 @@ int hif_ahb_enable_radio(struct hif_pci_softc *sc,
 			return PTR_ERR(mem_gcc);
 		}
 		gcc_fepll_pll_div = hif_read32_mb(mem_gcc + GCC_FEPLL_PLL_DIV);
+
+		if (ipq4019_20_targ_clk == 200000000) {
+			gcc_fepll_pll_div = gcc_fepll_pll_div | (1<<9) ;
+		} else if (200000000 != ipq4019_20_targ_clk ) {
+			gcc_fepll_pll_div = (gcc_fepll_pll_div & ~(1<<9));
+		}
+
 		clk_sel = (wifi_core_id == 0) ? ((gcc_fepll_pll_div &
 				GCC_FEPLL_PLL_CLK_WIFI_0_SEL_MASK) >>
 					GCC_FEPLL_PLL_CLK_WIFI_0_SEL_SHIFT) :
