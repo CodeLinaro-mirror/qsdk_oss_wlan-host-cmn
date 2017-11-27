@@ -527,6 +527,7 @@ typedef enum _ol_ath_param_t {
 #endif
 #if ATH_SUPPORT_ZERO_CAC_DFS
 	OL_ATH_PARAM_PRECAC_CHAN_STATE = 380,
+	OL_ATH_PARAM_PRECAC_INTER_CHANNEL = 381,
 #endif
 } ol_ath_param_t;
 
