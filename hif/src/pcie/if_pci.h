@@ -110,7 +110,7 @@ struct hif_pci_softc {
 	struct HIF_CE_state ce_sc;
 	void __iomem *mem;      /* PCI address. */
 	/* For efficiency, should be first in struct */
-
+	size_t mem_len;
 	struct device *dev;
 	struct pci_dev *pdev;
 	int num_msi_intrs;      /* number of MSI interrupts granted */
