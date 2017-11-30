@@ -40,6 +40,8 @@
 	hif_target_sleep_state_adjust(scn, false, true)
 #define Q_TARGET_ACCESS_END(scn) \
 	hif_target_sleep_state_adjust(scn, true, false)
+#define IS_TARGET_READY(scn) \
+	hif_is_target_ready(scn)
 
 /*
  * A_TARGET_ACCESS_LIKELY will not wait for the target to wake up before
