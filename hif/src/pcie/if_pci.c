@@ -75,7 +75,7 @@
 #define CPU_WARM_RESET_WAR
 
 #ifdef CONFIG_WIN
-extern int32_t frac, intval, ar900b_20_targ_clk, qca9888_20_targ_clk;
+extern int32_t frac, intval, ar900b_20_targ_clk, qca9888_20_targ_clk, ipq4019_20_targ_clk;
 #endif
 
 /*
@@ -1524,7 +1524,8 @@ void hif_set_hia_extnd(struct hif_softc *scn)
 
 	if ((target_type == TARGET_TYPE_AR900B) ||
 			target_type == TARGET_TYPE_QCA9984 ||
-			target_type == TARGET_TYPE_QCA9888) {
+			target_type == TARGET_TYPE_QCA9888 ||
+			target_type == TARGET_TYPE_IPQ4019) {
 		/* CHIP revision is 8-11 bits of the CHIP_ID register 0xec
 		in RTC space */
 		tgt_info->target_revision
@@ -1557,7 +1558,8 @@ void hif_set_hia_extnd(struct hif_softc *scn)
 
 	if (target_type == TARGET_TYPE_AR900B
 			|| target_type == TARGET_TYPE_QCA9984
-			|| target_type == TARGET_TYPE_QCA9888) {
+			|| target_type == TARGET_TYPE_QCA9888
+			|| target_type == TARGET_TYPE_IPQ4019) {
 
 		/* for AR9980_2.0, 300 mhz clock is used, right now we assume
 		 * this would be supplied through module parameters,
@@ -1624,7 +1626,23 @@ void hif_set_hia_extnd(struct hif_softc *scn)
 					hi_desired_cpu_speed_hz));
 			hif_diag_write_access(hif_hdl, flag2_targ_addr,
 				qca9888_20_targ_clk);
-		} else {
+
+		} else if (target_type == TARGET_TYPE_IPQ4019) {
+			uint32_t flag2_targ_addr;
+
+			if (200000000 != ipq4019_20_targ_clk) {
+			/* setting target clock speed to 250 Mhz */
+			ipq4019_20_targ_clk = 250000000;
+			}
+
+			flag2_targ_addr
+				= host_interest_item_address(target_type,
+					offsetof(struct host_interest_s,
+					hi_desired_cpu_speed_hz));
+			hif_diag_write_access(hif_hdl, flag2_targ_addr,
+				ipq4019_20_targ_clk);
+
+	} else {
 			qdf_print(KERN_INFO"%s: targ_clk is not provided, skipping pre-configuring PLL\n",
 				  __func__);
 		}
@@ -1905,7 +1923,8 @@ int hif_set_hia(struct hif_softc *scn)
 	if ((target_type == TARGET_TYPE_AR900B)
 			|| (target_type == TARGET_TYPE_QCA9984)
 			|| (target_type == TARGET_TYPE_QCA9888)
-			|| (target_type == TARGET_TYPE_AR9888)) {
+			|| (target_type == TARGET_TYPE_AR9888)
+			|| (target_type == TARGET_TYPE_IPQ4019)) {
 		hif_set_hia_extnd(scn);
 	}
 
