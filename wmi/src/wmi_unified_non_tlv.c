@@ -7070,7 +7070,7 @@ QDF_STATUS extract_comb_phyerr_non_tlv(wmi_unified_t wmi_handle, void *evt_buf,
 	data = (uint8_t *) evt_buf;
 
 #if ATH_PHYERR_DEBUG
-	qdf_print("%s: data=%p, datalen=%d\n", __func__, data, datalen);
+	qdf_print("%s: data=%pK, datalen=%d\n", __func__, data, datalen);
 	/* XXX for now */
 
 	for (i = 0; i < datalen; i++) {
