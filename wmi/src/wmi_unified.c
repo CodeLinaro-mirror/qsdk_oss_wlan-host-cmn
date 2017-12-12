@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2015-2016 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2015-2017 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -41,6 +41,9 @@
 #include "wmi_unified_param.h"
 
 #include <linux/debugfs.h>
+#ifdef WMI_INTERFACE_EVENT_LOGGING
+static int wmi_index = 0;
+#endif
 
 /* This check for CONFIG_WIN temporary added due to redeclaration compilation
 error in MCL. Error is caused due to inclusion of wmi.h in wmi_unified_api.h
@@ -514,6 +517,9 @@ static QDF_STATUS wmi_log_init(struct wmi_unified *wmi_handle)
 #ifndef CONFIG_MCL
 static inline void wmi_log_buffer_free(struct wmi_unified *wmi_handle)
 {
+#ifdef WMI_INTERFACE_EVENT_LOGGING
+	wmi_index--;
+#endif
 	if (wmi_handle->log_info.wmi_command_log_buf_info.buf)
 		qdf_mem_free(wmi_handle->log_info.wmi_command_log_buf_info.buf);
 	if (wmi_handle->log_info.wmi_command_tx_cmp_log_buf_info.buf)
@@ -957,8 +963,6 @@ static void wmi_debugfs_remove(wmi_unified_t wmi_handle)
  */
 static QDF_STATUS wmi_debugfs_init(wmi_unified_t wmi_handle)
 {
-	static int wmi_index = 0;
-
 	if (wmi_index < MAX_WMI_INSTANCES)
 		wmi_handle->log_info.wmi_log_debugfs_dir =
 			debugfs_create_dir(debugfs_dir[wmi_index], NULL);
