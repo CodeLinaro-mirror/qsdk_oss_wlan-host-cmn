@@ -3558,6 +3558,45 @@ send_set_atf_grouping_cmd_non_tlv(wmi_unified_t wmi_handle,
 }
 
 /**
+ * send_set_atf_grp_ac_cmd_non_tlv() - send set atf grouping command to fw
+ * @wmi_handle: wmi handle
+ * @param: pointer to set atf grouping param
+ *
+ * Return: QDF_STATUS_SUCCESS for success or error code
+ */
+QDF_STATUS
+send_set_atf_grp_ac_cmd_non_tlv(wmi_unified_t wmi_handle,
+				struct atf_grp_ac_params *param)
+{
+	struct wmi_atf_group_wmm_ac_info *group_info;
+	wmi_atf_grp_wmm_ac_cfg_request *cmd;
+	wmi_buf_t buf;
+	int len = sizeof(wmi_atf_grp_wmm_ac_cfg_request);
+	int i, retval = QDF_STATUS_SUCCESS;
+
+	len += param->num_groups * sizeof(struct wmi_atf_group_wmm_ac_info);
+	buf = wmi_buf_alloc(wmi_handle, len);
+	if (!buf) {
+		qdf_print("%s:wmi_buf_alloc failed\n", __func__);
+		return QDF_STATUS_E_FAILURE;
+	}
+
+	cmd = (wmi_atf_grp_wmm_ac_cfg_request *)wmi_buf_data(buf);
+	qdf_mem_copy((void *)&(cmd->num_groups), (void *)&(param->num_groups),
+		sizeof(uint32_t));
+	group_info = (struct wmi_atf_group_wmm_ac_info *)&(cmd->group_info[0]);
+	for (i = 0; i < param->num_groups; i++)	{
+		qdf_mem_copy((void *)&(group_info[i]),
+			(void *)&(param->group_info[i]),
+			sizeof(struct wmi_atf_group_wmm_ac_info));
+	}
+	retval = wmi_unified_cmd_send(wmi_handle, buf, len,
+		WMI_ATF_GROUP_WMM_AC_CONFIG_REQUEST_CMDID);
+
+	return retval;
+}
+
+/**
  * send_wlan_profile_enable_cmd_non_tlv() - send wlan profile enable command
  * to fw
  * @wmi_handle: wmi handle
@@ -8235,6 +8274,7 @@ struct wmi_ops non_tlv_ops =  {
 	.send_set_atf_cmd = send_set_atf_cmd_non_tlv,
 	.send_atf_peer_request_cmd = send_atf_peer_request_cmd_non_tlv,
 	.send_set_atf_grouping_cmd = send_set_atf_grouping_cmd_non_tlv,
+	.send_set_atf_grp_ac_cmd = send_set_atf_grp_ac_cmd_non_tlv,
 	.send_set_bwf_cmd = send_set_bwf_cmd_non_tlv,
 	.send_pdev_fips_cmd = send_pdev_fips_cmd_non_tlv,
 	.send_wlan_profile_enable_cmd = send_wlan_profile_enable_cmd_non_tlv,

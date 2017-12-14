@@ -5100,6 +5100,25 @@ wmi_send_set_atf_grouping_cmd(void *wmi_hdl,
 }
 
 /**
+ * wmi_send_set_atf_grp_ac_cmd() - send group AC config request command to fw
+ * @param: pointer to set atf group AC config request param
+ *
+ * Return: QDF_STATUS_SUCCESS on success and QDF_STATUS_E_FAILURE for failure
+ */
+QDF_STATUS
+wmi_send_set_atf_grp_ac_cmd(void *wmi_hdl,
+		struct atf_grp_ac_params *param)
+{
+	wmi_unified_t wmi_handle = (wmi_unified_t) wmi_hdl;
+
+	if (wmi_handle->ops->send_set_atf_grp_ac_cmd)
+		return wmi_handle->ops->send_set_atf_grp_ac_cmd(wmi_handle,
+					param);
+
+	return QDF_STATUS_E_FAILURE;
+
+}
+/**
  * wmi_send_get_user_position_cmd() - send get user position command to fw
  * @wmi_handle: wmi handle
  *

@@ -980,6 +980,10 @@ QDF_STATUS
 (*send_set_atf_grouping_cmd)(wmi_unified_t wmi_handle,
 			struct atf_grouping_params *param);
 
+QDF_STATUS
+(*send_set_atf_grp_ac_cmd)(wmi_unified_t wmi_handle,
+			struct atf_grp_ac_params *param);
+
 QDF_STATUS (*send_get_user_position_cmd)(wmi_unified_t wmi_handle, uint32_t value);
 
 QDF_STATUS

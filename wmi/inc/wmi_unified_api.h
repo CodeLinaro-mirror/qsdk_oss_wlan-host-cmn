@@ -1130,6 +1130,10 @@ wmi_send_atf_peer_request_cmd(void *wmi_hdl,
 QDF_STATUS
 wmi_send_set_atf_grouping_cmd(void *wmi_hdl,
 			struct atf_grouping_params *param);
+
+QDF_STATUS
+wmi_send_set_atf_grp_ac_cmd(void *wmi_hdl,
+			struct atf_grp_ac_params *param);
 /* Extract APIs */
 
 QDF_STATUS wmi_extract_wds_addr_event(void *wmi_hdl,
