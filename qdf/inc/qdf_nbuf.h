@@ -312,6 +312,18 @@ static inline qdf_dma_addr_t qdf_nbuf_get_frag_paddr(qdf_nbuf_t buf,
 }
 
 /**
+ * qdf_nbuf_get_tx_frag_paddr() - get fragment physical address
+ * @buf: Network buffer
+ * @frag_num: Fragment number
+ *
+ * Return: Fragment physical address
+ */
+static inline qdf_dma_addr_t qdf_nbuf_get_tx_frag_paddr(qdf_nbuf_t buf)
+{
+       return __qdf_nbuf_get_tx_frag_paddr(buf);
+}
+
+/**
  * qdf_nbuf_get_frag_is_wordstream() - is fragment wordstream
  * @buf: Network buffer
  * @frag_num: Fragment number
