@@ -1109,6 +1109,7 @@ struct scan_start_params {
 	uint8_t *ie_data;
 	int passive_flag;
 #endif
+	uint32_t scan_offset_time;
 };
 
 /**
@@ -4452,7 +4453,9 @@ typedef struct {
 	uint32_t last_tx_power;
 	uint32_t atf_tokens_allocated;
 	uint32_t atf_tokens_utilized;
-	uint32_t reserved[4];
+	uint32_t num_mu_tx_blacklisted;
+	uint32_t sgi_count;
+	uint32_t reserved[2];
 } wmi_host_peer_extd_stats;
 
 /**
@@ -6373,6 +6376,8 @@ typedef struct _hp_dcs_mib_stats  {
  *      in mib structure
  * @chan_nf: Channel noise floor (Units are in dBm)
  * @my_bss_rx_cycle_count: BSS rx cycle count
+ * @reg_rxclr_ext40_cnt: extension channel 40Mhz rxclear count
+ * @reg_rxclr_ext80_cnt: extension channel 80Mhz rxclear count
  */
 typedef struct _wmi_host_dcs_im_tgt_stats {
 	uint32_t                     reg_tsf32;
@@ -6383,6 +6388,9 @@ typedef struct _wmi_host_dcs_im_tgt_stats {
 	wmi_host_dcs_mib_stats_t     mib_stats;
 	uint32_t		     chan_nf;
 	uint32_t		     my_bss_rx_cycle_count;
+        /* these fields are added here for backward compatibility instead of wmi_host_dcs_mib_stats_t */
+        uint32_t                     reg_rxclr_ext40_cnt;
+        uint32_t                     reg_rxclr_ext80_cnt;
 } wmi_host_dcs_im_tgt_stats_t;
 
 /**
@@ -6962,6 +6970,67 @@ struct wmi_debug_fatal_events_t {
 	uint32_t num_events;
 	struct wmi_fatal_condition_event event[FATAL_EVENTS_MAX];
 };
+
+/**
+ * typedef enum WMI_HOST_FATAL_CONDITION_TYPE - Values that 'type' can take in
+ * wmi_fatal_condition_event
+ * @WMI_HOST_FATAL_CONDITION_EVENT_COMPLETION: Fatal condition event completion
+ * @WMI_HOST_FATAL_CONDITION_CE_FAILURE: CE failure
+ * @WMI_HOST_FATAL_CONDITION_TIMEOUTS: Communication timeouts
+ * @WMI_HOST_FATAL_CONDITION_CONNECTION_ISSUE: Connection issue
+ * @WMI_HOST_FATAL_CONDITION_PACKET_LOG_CONFIG: Configuration for FW initiated
+ * packetlog
+ */
+typedef enum {
+	WMI_HOST_FATAL_CONDITION_EVENT_COMPLETION,
+	WMI_HOST_FATAL_CONDITION_CE_FAILURE,
+	WMI_HOST_FATAL_CONDITION_TIMEOUTS,
+	WMI_HOST_FATAL_CONDITION_CONNECTION_ISSUE,
+	WMI_HOST_FATAL_CONDITION_PACKET_LOG_CONFIG,
+} WMI_HOST_FATAL_CONDITION_TYPE;
+
+/**
+ * typedef enum WMI_HOST_FATAL_CONDITION_SUBTYPE_TIMEOUTS - Possible subtypes
+ * for WMI_HOST_FATAL_CONDITION_TIMEOUTS
+ * @WMI_HOST_FATAL_SUBTYPE_TX_TIMEOUT: Tx timeout
+ * @WMI_HOST_FATAL_SUBTYPE_RX_TIMEOUT: Rx timeout
+ */
+typedef enum {
+	WMI_HOST_FATAL_SUBTYPE_TX_TIMEOUT,
+	WMI_HOST_FATAL_SUBTYPE_RX_TIMEOUT,
+} WMI_HOST_FATAL_CONDITION_SUBTYPE_TIMEOUTS;
+
+/**
+ * typedef enum WMI_HOST_FATAL_CONDITION_SUBTYPE_TIMEOUTS - Possible subtypes
+ * for WMI_HOST_FATAL_CONDITION_CONNECTION_ISSUE
+ * @WMI_HOST_FATAL_SUBTYPE_STA_KICKOUT: STA Kickout
+ * @WMI_HOST_FATAL_SUBTYPE_P1_PING_FAILURE_START_DEBUG: Start debugging for P1
+ * ping failure
+ * @WMI_HOST_FATAL_SUBTYPE_P1_PING_FAILURE_STOP_DEBUG: Stop debugging for P1
+ * ping failure
+ * @WMI_HOST_FATAL_SUBTYPE_CONNECTION_FAILURE_START_DEBUG: Start debugging for
+ * connection failure
+ * @WMI_HOST_FATAL_SUBTYPE_CONNECTION_FAILURE_STOP_DEBUG: Stop debugging for
+ * connection failure
+ */
+typedef enum {
+	WMI_HOST_FATAL_SUBTYPE_STA_KICKOUT,
+	WMI_HOST_FATAL_SUBTYPE_P1_PING_FAILURE_START_DEBUG,
+	WMI_HOST_FATAL_SUBTYPE_P1_PING_FAILURE_STOP_DEBUG,
+	WMI_HOST_FATAL_SUBTYPE_CONNECTION_FAILURE_START_DEBUG,
+	WMI_HOST_FATAL_SUBTYPE_CONNECTION_FAILURE_STOP_DEBUG,
+} WMI_HOST_FATAL_CONDITION_SUBTYPE_CONNECTION_ISSUE;
+
+/**
+ * typedef enum WMI_HOST_FATAL_CONDITION_SUBTYPE_PACKET_LOG_CONFIG - Possible
+ * subtypes for WMI_HOST_FATAL_CONDITION_PACKET_LOG_CONFIG
+ * @WMI_HOST_FATAL_SUBTYPE_PACKET_LOG_CONFIG_START: Start FW initiated packetlog
+ * @WMI_HOST_FATAL_SUBTYPE_PACKET_LOG_CONFIG_STOP: Stop FW initiated packetlog
+ */
+typedef enum {
+	WMI_HOST_FATAL_SUBTYPE_PACKET_LOG_CONFIG_START,
+	WMI_HOST_FATAL_SUBTYPE_PACKET_LOG_CONFIG_STOP,
+} WMI_HOST_FATAL_CONDITION_SUBTYPE_PACKET_LOG_CONFIG;
 
 #endif /* _WMI_UNIFIED_PARAM_H_ */
 

@@ -40,7 +40,10 @@
 #include <linux/reset.h>
 #endif
 
-/**
+
+extern int32_t ipq4019_20_targ_clk;
+
+/*
  * clk_enable_disable() -  Enable/disable clock
  * @dev : pointer to device structure
  * @str : clock name
@@ -180,6 +183,13 @@ int hif_ahb_enable_radio(struct hif_pci_softc *sc,
 			return PTR_ERR(mem_gcc);
 		}
 		gcc_fepll_pll_div = hif_read32_mb(mem_gcc + GCC_FEPLL_PLL_DIV);
+
+		if (ipq4019_20_targ_clk == 200000000) {
+			gcc_fepll_pll_div = gcc_fepll_pll_div | (1<<9) ;
+		} else if (200000000 != ipq4019_20_targ_clk ) {
+			gcc_fepll_pll_div = (gcc_fepll_pll_div & ~(1<<9));
+		}
+
 		clk_sel = (wifi_core_id == 0) ? ((gcc_fepll_pll_div &
 				GCC_FEPLL_PLL_CLK_WIFI_0_SEL_MASK) >>
 					GCC_FEPLL_PLL_CLK_WIFI_0_SEL_SHIFT) :
@@ -280,6 +290,11 @@ void hif_ahb_device_reset(struct hif_softc *scn)
 	int wait_limit = ATH_AHB_RESET_WAIT_MAX;
 
 
+	if(!IS_TARGET_READY(scn)) {
+		/* Skip accessing target registers when target init is not complete. */
+		goto skip_reg_access;
+	}
+
 	wifi_core_id = hif_read32_mb(sc->mem + WLAN_SUBSYSTEM_CORE_ID_ADDRESS);
 	glb_cfg_offset = (wifi_core_id == 0) ? TCSR_WIFI0_GLB_CFG :
 							TCSR_WIFI1_GLB_CFG;
@@ -308,6 +323,7 @@ void hif_ahb_device_reset(struct hif_softc *scn)
 	reg_value = hif_read32_mb(mem_tcsr + glb_cfg_offset);
 	hif_write32_mb(mem_tcsr + glb_cfg_offset, reg_value | (1 << 25));
 
+skip_reg_access:
 	core_resetctl = reset_control_get(&pdev->dev, AHB_RESET_TYPE);
 	if (IS_ERR(core_resetctl)) {
 		HIF_INFO("Failed to get wifi core cold reset control\n");
@@ -364,11 +380,13 @@ void hif_ahb_device_reset(struct hif_softc *scn)
 	qdf_mdelay(10); /* TBD: Get reqd delay from HW team */
 	reset_control_put(resetctl);
 
-	/* Clear gbl_cfg and haltreq before clearing Wifi core reset */
-	reg_value = hif_read32_mb(mem_tcsr + haltreq_offset);
-	hif_write32_mb(mem_tcsr + haltreq_offset, reg_value & ~0x1);
-	reg_value = hif_read32_mb(mem_tcsr + glb_cfg_offset);
-	hif_write32_mb(mem_tcsr + glb_cfg_offset, reg_value & ~(1 << 25));
+	if(IS_TARGET_READY(scn)) {
+		/* Clear gbl_cfg and haltreq before clearing Wifi core reset */
+		reg_value = hif_read32_mb(mem_tcsr + haltreq_offset);
+		hif_write32_mb(mem_tcsr + haltreq_offset, reg_value & ~0x1);
+		reg_value = hif_read32_mb(mem_tcsr + glb_cfg_offset);
+		hif_write32_mb(mem_tcsr + glb_cfg_offset, reg_value & ~(1 << 25));
+	}
 
 	/* de-assert wifi core reset */
 	reset_control_deassert(core_resetctl);
@@ -377,7 +395,9 @@ void hif_ahb_device_reset(struct hif_softc *scn)
 
 	/* TBD: Check if we should de-assert other bits here */
 	reset_control_put(core_resetctl);
-	iounmap(mem_tcsr);
+	if(IS_TARGET_READY(scn)) {
+		iounmap(mem_tcsr);
+	}
 	HIF_INFO("Reset complete for wifi core id : %d\n", wifi_core_id);
 }
 #else

@@ -75,7 +75,7 @@
 #define CPU_WARM_RESET_WAR
 
 #ifdef CONFIG_WIN
-extern int32_t frac, intval, ar900b_20_targ_clk, qca9888_20_targ_clk;
+extern int32_t frac, intval, ar900b_20_targ_clk, qca9888_20_targ_clk, ipq4019_20_targ_clk;
 #endif
 
 /*
@@ -1524,7 +1524,8 @@ void hif_set_hia_extnd(struct hif_softc *scn)
 
 	if ((target_type == TARGET_TYPE_AR900B) ||
 			target_type == TARGET_TYPE_QCA9984 ||
-			target_type == TARGET_TYPE_QCA9888) {
+			target_type == TARGET_TYPE_QCA9888 ||
+			target_type == TARGET_TYPE_IPQ4019) {
 		/* CHIP revision is 8-11 bits of the CHIP_ID register 0xec
 		in RTC space */
 		tgt_info->target_revision
@@ -1557,7 +1558,8 @@ void hif_set_hia_extnd(struct hif_softc *scn)
 
 	if (target_type == TARGET_TYPE_AR900B
 			|| target_type == TARGET_TYPE_QCA9984
-			|| target_type == TARGET_TYPE_QCA9888) {
+			|| target_type == TARGET_TYPE_QCA9888
+			|| target_type == TARGET_TYPE_IPQ4019) {
 
 		/* for AR9980_2.0, 300 mhz clock is used, right now we assume
 		 * this would be supplied through module parameters,
@@ -1624,7 +1626,23 @@ void hif_set_hia_extnd(struct hif_softc *scn)
 					hi_desired_cpu_speed_hz));
 			hif_diag_write_access(hif_hdl, flag2_targ_addr,
 				qca9888_20_targ_clk);
-		} else {
+
+		} else if (target_type == TARGET_TYPE_IPQ4019) {
+			uint32_t flag2_targ_addr;
+
+			if (200000000 != ipq4019_20_targ_clk) {
+			/* setting target clock speed to 250 Mhz */
+			ipq4019_20_targ_clk = 250000000;
+			}
+
+			flag2_targ_addr
+				= host_interest_item_address(target_type,
+					offsetof(struct host_interest_s,
+					hi_desired_cpu_speed_hz));
+			hif_diag_write_access(hif_hdl, flag2_targ_addr,
+				ipq4019_20_targ_clk);
+
+	} else {
 			qdf_print(KERN_INFO"%s: targ_clk is not provided, skipping pre-configuring PLL\n",
 				  __func__);
 		}
@@ -1905,7 +1923,8 @@ int hif_set_hia(struct hif_softc *scn)
 	if ((target_type == TARGET_TYPE_AR900B)
 			|| (target_type == TARGET_TYPE_QCA9984)
 			|| (target_type == TARGET_TYPE_QCA9888)
-			|| (target_type == TARGET_TYPE_AR9888)) {
+			|| (target_type == TARGET_TYPE_AR9888)
+			|| (target_type == TARGET_TYPE_IPQ4019)) {
 		hif_set_hia_extnd(scn);
 	}
 
@@ -2118,6 +2137,7 @@ int hif_enable_pci(struct hif_pci_softc *sc,
 	}
 	sc->mem = mem;
 	sc->pdev = pdev;
+	sc->mem_len = pci_resource_len(pdev, BAR_NUM);
 	sc->dev = &pdev->dev;
 	sc->devid = id->device;
 	sc->cacheline_sz = dma_get_cache_alignment();
@@ -3330,7 +3350,7 @@ void hif_target_dump_access_log(void)
 
 	for (idx = 0; idx < len; idx++) {
 		cur_idx = (start_idx + idx) % PCIE_ACCESS_LOG_NUM;
-		HIF_ERROR("%s: idx:%d sn:%u wr:%d addr:%p val:%u.",
+		HIF_ERROR("%s: idx:%d sn:%u wr:%d addr:%pK val:%u.",
 		       __func__, idx,
 		       pcie_access_log[cur_idx].seqnum,
 		       pcie_access_log[cur_idx].is_write,
@@ -4098,3 +4118,27 @@ void hif_runtime_lock_deinit(struct hif_opaque_softc *hif_ctx,
 }
 
 #endif /* FEATURE_RUNTIME_PM */
+
+/* hif_addr_in_boundary() - API to check if addr is with in PCIE BAR range
+ * @hif_device:  context of cd
+ * @offset: offset from PCI BAR mapped base address.
+ *
+ * API determines if address to be accessed is with in range or out
+ * of bound.
+ *
+ * Return: success if address is with in PCI BAR range.
+ */
+int hif_addr_in_boundary(hif_handle_t *hif_device, A_UINT32 offset)
+{
+    struct HIF_CE_state *hif_state;
+    struct hif_pci_softc *sc;
+
+    hif_state = (struct HIF_CE_state *)hif_device;
+    sc =  HIF_GET_PCI_SOFTC(hif_state);
+    if (unlikely(offset > sc->mem_len)) {
+        qdf_print("Avoid reading mmio out of bounds at 0x%08x (max 0x%08zx)\n",
+                   offset, sc->mem_len);
+        return -EINVAL;
+    }
+    return 0;
+}

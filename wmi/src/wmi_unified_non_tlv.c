@@ -2016,6 +2016,7 @@ QDF_STATUS send_scan_start_cmd_non_tlv(wmi_unified_t wmi_handle,
 	wmi_bssid_list *bssid_list;
 	wmi_ssid_list *ssid_list;
 	wmi_ie_data *ie_data;
+	wmi_scan_start_offset *scan_start_offset;
 	A_UINT32 *tmp_ptr;
 	int i, len = sizeof(wmi_start_scan_cmd);
 
@@ -2171,6 +2172,14 @@ QDF_STATUS send_scan_start_cmd_non_tlv(wmi_unified_t wmi_handle,
 		}
 		tmp_ptr +=  (2 + (sizeof(wmi_mac_addr) *
 			    param->num_bssid)/sizeof(A_UINT32));
+	}
+	if (param->scan_offset_time) {
+		scan_start_offset = (wmi_scan_start_offset *) tmp_ptr;
+		scan_start_offset->tag = WMI_SCAN_START_OFFSET_TAG;
+		scan_start_offset->num_offset = sizeof(param->scan_offset_time)/sizeof(A_UINT32);
+		WMI_HOST_IF_MSG_COPY_CHAR_ARRAY(&(scan_start_offset->start_tsf_offset),
+				&(param->scan_offset_time),sizeof(param->scan_offset_time));
+		tmp_ptr += (2 + sizeof(param->scan_offset_time)/sizeof(A_UINT32));
 	}
 	if (param->ie_len) {
 		ie_data  = (wmi_ie_data *) tmp_ptr;
@@ -7061,7 +7070,7 @@ QDF_STATUS extract_comb_phyerr_non_tlv(wmi_unified_t wmi_handle, void *evt_buf,
 	data = (uint8_t *) evt_buf;
 
 #if ATH_PHYERR_DEBUG
-	qdf_print("%s: data=%p, datalen=%d\n", __func__, data, datalen);
+	qdf_print("%s: data=%pK, datalen=%d\n", __func__, data, datalen);
 	/* XXX for now */
 
 	for (i = 0; i < datalen; i++) {

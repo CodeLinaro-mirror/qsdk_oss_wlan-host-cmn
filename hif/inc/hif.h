@@ -296,6 +296,7 @@ struct htc_callbacks {
  * @is_recovery_in_progress: Query if driver state is recovery in progress
  * @is_load_unload_in_progress: Query if driver state Load/Unload in Progress
  * @is_driver_unloading: Query if driver is unloading.
+ * @is_target_ready: Query if target is ready.
  *
  * This Structure provides callback pointer for HIF to query hdd for driver
  * states.
@@ -306,6 +307,7 @@ struct hif_driver_state_callbacks {
 	bool (*is_recovery_in_progress)(void *context);
 	bool (*is_load_unload_in_progress)(void *context);
 	bool (*is_driver_unloading)(void *context);
+	bool (*is_target_ready)(void *context);
 };
 
 /* This API detaches the HTC layer from the HIF device */
@@ -568,6 +570,14 @@ hif_pm_runtime_prevent_suspend_timeout(struct hif_opaque_softc *ol_sc,
 { return 0; }
 #endif
 
+#ifdef HIF_PCI
+int hif_addr_in_boundary(hif_handle_t *hif_device, A_UINT32 offset);
+#else
+static inline int hif_addr_in_boundary(hif_handle_t *hif_device, A_UINT32 offset)
+{
+	return 0;
+}
+#endif
 void hif_enable_power_management(struct hif_opaque_softc *hif_ctx,
 				 bool is_packet_log_enabled);
 void hif_disable_power_management(struct hif_opaque_softc *hif_ctx);
