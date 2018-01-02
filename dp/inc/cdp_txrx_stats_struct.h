@@ -521,6 +521,7 @@ typedef enum _ol_ath_param_t {
 #if ATH_PARAMETER_API
 	OL_ATH_PARAM_PAPI_ENABLE = 377,
 #endif
+	OL_ATH_PARAM_NF_THRESH = 378,
 } ol_ath_param_t;
 
 /*
