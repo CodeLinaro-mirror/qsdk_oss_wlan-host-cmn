@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2016 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2014-2018 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -42,7 +42,7 @@
 /* timer data type */
 typedef struct timer_list __qdf_timer_t;
 
-typedef void (*qdf_dummy_timer_func_t)(unsigned long arg);
+typedef void (*__qdf_dummy_timer_func_t)(unsigned long arg);
 
 /**
  * __qdf_timer_init() - initialize a softirq timer
@@ -68,7 +68,7 @@ static inline QDF_STATUS __qdf_timer_init(qdf_handle_t hdl,
 		init_timer_deferrable(timer);
 	else
 		init_timer(timer);
-	timer->function = (qdf_dummy_timer_func_t) func;
+	timer->function = (__qdf_dummy_timer_func_t) func;
 	timer->data = (unsigned long)arg;
 
 	return QDF_STATUS_SUCCESS;

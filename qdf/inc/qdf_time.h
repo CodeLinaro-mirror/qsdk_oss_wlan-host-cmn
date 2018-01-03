@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2016 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2014-2018 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -36,6 +36,114 @@
 #include <i_qdf_time.h>
 
 typedef __qdf_time_t qdf_time_t;
+
+/**
+ * qdf_ns_to_ktime - Converts nanoseconds to a qdf_ktime_t object
+ * @ns: time in nanoseconds
+ *
+ * Return: nanoseconds as qdf_ktime_t object
+ */
+
+static inline qdf_ktime_t qdf_ns_to_ktime(uint64_t ns)
+{
+	return __qdf_ns_to_ktime(ns);
+}
+
+/**
+ * qdf_ktime_add - Adds two qdf_ktime_t objects and returns
+ * a qdf_ktime_t object
+ * @ktime1: time as qdf_ktime_t object
+ * @ktime2: time as qdf_ktime_t object
+ *
+ * Return: sum of both qdf_ktime_t as qdf_ktime_t object
+ */
+
+static inline qdf_ktime_t qdf_ktime_add(qdf_ktime_t ktime1, qdf_ktime_t ktime2)
+{
+	return __qdf_ktime_add(ktime1, ktime2);
+}
+
+/**
+ * qdf_ktime_get - Gets the current time as qdf_ktime_t object
+ *
+ * Return: current time as qdf_ktime_t object
+ */
+
+static inline qdf_ktime_t qdf_ktime_get(void)
+{
+	return __qdf_ktime_get();
+}
+
+/**
+ * qdf_ktime_add_ns - Adds qdf_ktime_t object and nanoseconds value and
+ * returns the qdf_ktime_t object
+ * @ktime: time as qdf_ktime_t object
+ * @ns: time in nanoseconds
+ *
+ * Return: qdf_ktime_t object
+ */
+
+static inline qdf_ktime_t qdf_ktime_add_ns(qdf_ktime_t ktime, int64_t ns)
+{
+	return __qdf_ktime_add_ns(ktime, ns);
+}
+
+/**
+ * qdf_ktime_to_ns - Convert the qdf_ktime_t object into nanoseconds
+ * @ktime: time as qdf_ktime_t object
+ *
+ * Return: qdf_ktime_t in nanoseconds
+ */
+
+static inline int64_t qdf_ktime_to_ns(qdf_ktime_t ktime)
+{
+	return __qdf_ktime_to_ns(ktime);
+}
+
+/**
+ * qdf_ktime_sub - subtract two ktime_t variables
+ * @lhs: minuend
+ * @rhs: subtrahend
+ *
+ * Return: remainder of subtraction in ktime_t format
+ */
+static inline qdf_ktime_t qdf_ktime_sub(const qdf_ktime_t lhs,
+		const qdf_ktime_t rhs)
+{
+	return __qdf_ktime_sub(lhs, rhs);
+}
+
+/**
+ * qdf_ktime_to_us - convert ktime format to milliseconds
+ * @kt: ktime_t variable
+ *
+ * Return: 64 bit variable conversion
+ */
+static inline int64_t qdf_ktime_to_ms(const qdf_ktime_t kt)
+{
+	return __qdf_ktime_to_ms(kt);
+}
+
+/**
+ * qdf_ktime_to_us - convert ktime format to microseconds
+ * @kt: ktime_t variable
+ *
+ * Return: 64 bit variable conversion
+ */
+static inline int64_t qdf_ktime_to_us(const qdf_ktime_t kt)
+{
+	return __qdf_ktime_to_us(kt);
+}
+
+/**
+ * qdf_get_ktime_real - get the real (wall-) time in ktime_t format
+ *
+ * Return: ktime_t
+ */
+static inline qdf_ktime_t qdf_ktime_get_real(void)
+{
+	return __qdf_ktime_get_real();
+}
 
 /**
  * qdf_system_ticks - Count the number of ticks elapsed from the time when
