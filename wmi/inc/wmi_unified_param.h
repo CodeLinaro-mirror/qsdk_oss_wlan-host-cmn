@@ -6775,7 +6775,7 @@ typedef struct {
  * @vdev_id: only applies if peer_ast_idx == INVALID
  * @ctrl_cmd: WMI_TX_DATA_TRAFFIC_CTRL_BLOCK or
  *                WMI_TX_DATA_TRAFFIC_CTRL_UNBLOCK
- * @field1: Indicates AC to be blocked or unblocked
+ * @wmm_ac: Indicates AC to be blocked or unblocked
  *      Bits  4-31 : Reserved (Shall be zero)
  *      Bits  0-3  : WMM AC NO [ BE (1), BK (2), VI (3), VO (4)]
  *      Intentionally started numbering from 1,
@@ -6785,7 +6785,7 @@ typedef struct {
 	uint32_t peer_ast_idx;
 	uint32_t vdev_id;
 	uint32_t ctrl_cmd;
-	uint32_t field1;
+	uint32_t wmm_ac;
 } wmi_host_tx_data_traffic_ctrl_event;
 
 enum {
