@@ -1829,12 +1829,13 @@ int wmi_unified_cmd_send(wmi_unified_t wmi_handle, wmi_buf_t buf, uint32_t len,
 						!= QDF_STATUS_SUCCESS) {
 			QDF_TRACE(QDF_MODULE_ID_WMI, QDF_TRACE_LEVEL_FATAL,
 				"%s: HIF Bus link is down\n", __func__);
+			QDF_BUG(0);
 		}
 		/*Max commands reached it could be case of target not reaping the
 		* commands hence call wmi_stop and then target failure to collect
 		* FW dumps*/
 		wmi_stop(wmi_handle);
-		htc_fw_event_handler(wmi_handle->htc_handle, QDF_STATUS_E_FAILURE);
+		htc_fw_event_handler(wmi_handle->htc_handle, QDF_STATUS_E_RESOURCES);
 		dump_stack();
 		return QDF_STATUS_E_BUSY;
 	}
