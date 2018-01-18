@@ -63,6 +63,9 @@
 #include "pci_api.h"
 #include "ahb_api.h"
 
+unsigned int msienable = 0;
+module_param(msienable, int, 0644);
+
 /* Maximum ms timeout for host to wake up target */
 #define PCIE_WAKE_TIMEOUT 1000
 #define RAMDUMP_EVENT_TIMEOUT 2500
@@ -308,13 +311,39 @@ irqreturn_t hif_pci_interrupt_handler(int irq, void *arg)
 	return IRQ_HANDLED;
 }
 
-static irqreturn_t hif_pci_msi_fw_handler(int irq, void *arg)
+static void hif_msi_fw_handler(int irq, void *arg)
 {
-	struct hif_pci_softc *sc = (struct hif_pci_softc *)arg;
+        struct hif_pci_softc *sc = (struct hif_pci_softc *)arg;
+        struct hif_softc *scn = HIF_GET_SOFTC(sc);
+        struct HIF_CE_state *hif_state = HIF_GET_CE_STATE(scn);
+        int id=0;
 
-	(irqreturn_t) hif_fw_interrupt_handler(sc->irq_event, arg);
+        (irqreturn_t) hif_fw_interrupt_handler(irq, scn);
 
-	return IRQ_HANDLED;
+        for (id = sc->num_msi_intrs; id < scn->ce_count; id++) {
+                ce_dispatch_interrupt(id,  &hif_state->tasklets[id]);
+        }
+}
+
+static irqreturn_t hif_pci_msi_handler(int irq, void *arg)
+{
+        struct hif_pci_softc *sc = (struct hif_pci_softc *)arg;
+        struct hif_softc *scn = HIF_GET_SOFTC(sc);
+        struct HIF_CE_state *hif_state = HIF_GET_CE_STATE(scn);
+        int id=0;
+
+
+        if(MSI_ASSIGN_FW == (irq - sc->pdev->irq) ){
+                hif_msi_fw_handler(irq, arg);
+        }
+
+        if(((irq - sc->pdev->irq ) > MSI_ASSIGN_FW) && ((irq - sc->pdev->irq) <= sc->num_msi_intrs))
+        {
+                id = irq -((sc->pdev->irq)+ MSI_ASSIGN_CE_INITIAL);
+                ce_dispatch_interrupt(id,  &hif_state->tasklets[id]);
+
+        }
+        return IRQ_HANDLED;
 }
 
 bool hif_pci_targ_is_present(struct hif_softc *scn, void *__iomem *mem)
@@ -2018,10 +2047,15 @@ int hif_pci_bus_configure(struct hif_softc *hif_sc)
 
 	hif_register_bmi_callbacks(hif_sc);
 
-	status = hif_configure_irq(hif_sc);
-	if (status < 0)
+	/*
+         * Configure the IRQ first if msienable=1, Legacy interrupt pins cannot be
+	 * used with MSI, hence MSI shall need to enabled first
+	 */
+	if (!msienable) {
+	    status = hif_configure_irq(hif_sc);
+	    if (status < 0)
 		goto unconfig_ce;
-
+        }
 	A_TARGET_ACCESS_UNLIKELY(hif_sc);
 
 	return status;
@@ -2277,7 +2311,6 @@ int hif_configure_msi(struct hif_pci_softc *sc)
 	int ret = 0;
 	int num_msi_desired;
 	int rv = -1;
-	struct hif_softc *scn = HIF_GET_SOFTC(sc);
 
 	HIF_TRACE("%s: E", __func__);
 
@@ -2297,40 +2330,55 @@ int hif_configure_msi(struct hif_pci_softc *sc)
 	}
 	HIF_TRACE("%s: num_msi_desired = %d, available_msi = %d",
 		  __func__, num_msi_desired, rv);
-
-	if (rv == 0 || rv >= HIF_MAX_TASKLET_NUM) {
+	/* for kernel version > 3.16,pci_enable_msi_range()returns
+	 * values > 0 (number of msi it actually allocated).
+	 * for kernel version < 3.16, pci_enable_msi_block() returns
+	 * returns 0 if requested number of msi is allocated totally,
+	 * else returns number of msi it actually allocated.
+	 * Both functions return negative, if it couldn't allocate
+	 * atleast one msi.
+	 */
+	 /*Multiple msi*/
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 16, 0))
+	if (rv > 1) {
+#else
+	if ((rv > 1) || ((num_msi_desired > 1) && (rv == 0))) {
+#endif
 		int i;
 
-		sc->num_msi_intrs = HIF_MAX_TASKLET_NUM;
-		sc->tasklet_entries[HIF_MAX_TASKLET_NUM-1].hif_handler =
-			(void *)sc;
-		sc->tasklet_entries[HIF_MAX_TASKLET_NUM-1].id =
-			HIF_MAX_TASKLET_NUM;
-		tasklet_init(&sc->intr_tq, wlan_tasklet_msi,
-			 (unsigned long)&sc->tasklet_entries[
-			 HIF_MAX_TASKLET_NUM-1]);
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 16, 0))
+		sc->num_msi_intrs = rv;
+#else
+		if (rv == 0) {
+			sc->num_msi_intrs = num_msi_desired;
+		}
+		else
+		{
+			sc->num_msi_intrs = rv;
+		}
+#endif
 		ret = request_irq(sc->pdev->irq + MSI_ASSIGN_FW,
-				  hif_pci_msi_fw_handler,
+				  hif_pci_msi_handler,
 				  IRQF_SHARED, "wlan_pci", sc);
 		if (ret) {
 			HIF_ERROR("%s: request_irq failed", __func__);
 			goto err_intr;
 		}
-		for (i = 0; i <= scn->ce_count; i++) {
-			sc->tasklet_entries[i].hif_handler = (void *)sc;
-			sc->tasklet_entries[i].id = i;
-			tasklet_init(&sc->intr_tq, wlan_tasklet_msi,
-				 (unsigned long)&sc->tasklet_entries[i]);
-			ret = request_irq((sc->pdev->irq +
-					   i + MSI_ASSIGN_CE_INITIAL),
-					  ce_per_engine_handler, IRQF_SHARED,
+		for (i = MSI_ASSIGN_CE_INITIAL; i < num_msi_desired; i++) {
+			ret = request_irq((sc->pdev->irq + i),
+					  hif_pci_msi_handler, IRQF_SHARED,
 					  "wlan_pci", sc);
 			if (ret) {
 				HIF_ERROR("%s: request_irq failed", __func__);
 				goto err_intr;
 			}
 		}
-	} else if (rv > 0) {
+	 /*Single msi*/
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 16, 0))
+	} else if (rv == 1 ) {
+#else
+	} else if ((rv == 1) || ((num_msi_desired == 1) && (rv == 0))) {
+#endif
 		HIF_TRACE("%s: use single msi", __func__);
 
 		ret = pci_enable_msi(sc->pdev);
@@ -2356,32 +2404,7 @@ int hif_configure_msi(struct hif_pci_softc *sc)
 		ret = -EIO;
 		HIF_ERROR("%s: do not support MSI, rv = %d", __func__, rv);
 	}
-	ret = pci_enable_msi(sc->pdev);
-	if (ret < 0) {
-		HIF_ERROR("%s: single MSI interrupt allocation failed",
-			  __func__);
-		/* Try for legacy PCI line interrupts */
-		sc->num_msi_intrs = 0;
-	} else {
-		sc->num_msi_intrs = 1;
-		tasklet_init(&sc->intr_tq, wlan_tasklet, (unsigned long)sc);
-		ret = request_irq(sc->pdev->irq,
-				  hif_pci_interrupt_handler, IRQF_SHARED,
-				  "wlan_pci", sc);
-		if (ret) {
-			HIF_ERROR("%s: request_irq failed", __func__);
-			goto err_intr;
-		}
-	}
 
-	if (ret == 0) {
-		hif_write32_mb(sc->mem+(SOC_CORE_BASE_ADDRESS |
-			  PCIE_INTR_ENABLE_ADDRESS),
-			  HOST_GROUP0_MASK);
-		hif_write32_mb(sc->mem +
-			  PCIE_LOCAL_BASE_ADDRESS + PCIE_SOC_WAKE_ADDRESS,
-			  PCIE_SOC_WAKE_RESET);
-	}
 	HIF_TRACE("%s: X, ret = %d", __func__, ret);
 
 	return ret;
@@ -2457,7 +2480,7 @@ void hif_pci_nointrs(struct hif_softc *scn)
 	if (sc->num_msi_intrs > 0) {
 		/* MSI interrupt(s) */
 		for (i = 0; i < sc->num_msi_intrs; i++) {
-			free_irq(sc->irq + i, sc);
+			free_irq(sc->pdev->irq + i, sc);
 		}
 		sc->num_msi_intrs = 0;
 	} else {
@@ -3390,7 +3413,7 @@ int hif_configure_irq(struct hif_softc *scn)
 
 	hif_init_reschedule_tasklet_work(sc);
 
-	if (ENABLE_MSI) {
+	if (msienable) {
 		ret = hif_configure_msi(sc);
 		if (ret == 0)
 			goto end;
@@ -3427,16 +3450,19 @@ end:
  */
 void hif_target_sync(struct hif_softc *scn)
 {
-	hif_write32_mb(scn->mem+(SOC_CORE_BASE_ADDRESS |
-				PCIE_INTR_ENABLE_ADDRESS),
+	struct hif_pci_softc *sc = HIF_GET_PCI_SOFTC(scn);
+	if (LEGACY_INTERRUPTS(sc))
+	{
+		hif_write32_mb(scn->mem+(SOC_CORE_BASE_ADDRESS |
+					PCIE_INTR_ENABLE_ADDRESS),
 				PCIE_INTR_FIRMWARE_MASK);
 
-	hif_write32_mb(scn->mem + PCIE_LOCAL_BASE_ADDRESS +
-			PCIE_SOC_WAKE_ADDRESS,
-			PCIE_SOC_WAKE_V_MASK);
-	while (!hif_targ_is_awake(scn, scn->mem))
-		;
-
+		hif_write32_mb(scn->mem + PCIE_LOCAL_BASE_ADDRESS +
+				PCIE_SOC_WAKE_ADDRESS,
+				PCIE_SOC_WAKE_V_MASK);
+		while (!hif_targ_is_awake(scn, scn->mem))
+			;
+	}
 	if (HAS_FW_INDICATOR) {
 		int wait_limit = 500;
 		int fw_ind = 0;
@@ -3448,10 +3474,12 @@ void hif_target_sync(struct hif_softc *scn)
 				break;
 			if (wait_limit-- < 0)
 				break;
-			hif_write32_mb(scn->mem+(SOC_CORE_BASE_ADDRESS |
-				PCIE_INTR_ENABLE_ADDRESS),
-				PCIE_INTR_FIRMWARE_MASK);
-
+			if (LEGACY_INTERRUPTS(sc))
+			{
+				hif_write32_mb(scn->mem+(SOC_CORE_BASE_ADDRESS |
+							PCIE_INTR_ENABLE_ADDRESS),
+						PCIE_INTR_FIRMWARE_MASK);
+			}
 			qdf_mdelay(10);
 		}
 		if (wait_limit < 0)
@@ -3461,8 +3489,11 @@ void hif_target_sync(struct hif_softc *scn)
 			HIF_TRACE("%s: Got FW signal, retries = %x",
 					__func__, 500-wait_limit);
 	}
-	hif_write32_mb(scn->mem + PCIE_LOCAL_BASE_ADDRESS +
-			PCIE_SOC_WAKE_ADDRESS, PCIE_SOC_WAKE_RESET);
+	if (LEGACY_INTERRUPTS(sc))
+	{
+		hif_write32_mb(scn->mem + PCIE_LOCAL_BASE_ADDRESS +
+				PCIE_SOC_WAKE_ADDRESS, PCIE_SOC_WAKE_RESET);
+	}
 }
 
 /**
@@ -3540,7 +3571,7 @@ again:
 			   __func__, ret);
 		if (ret == -EAGAIN)
 			probe_again++;
-		goto err_tgtstate;
+		goto err_enable_pci;
 	}
 	HIF_TRACE("%s: hif_pci_probe_tgt_wakeup done", __func__);
 
@@ -3557,6 +3588,15 @@ again:
 	BUG_ON(pci_get_drvdata(sc->pdev) != NULL);
 	pci_set_drvdata(sc->pdev, sc);
 
+	/*
+         * Configure the IRQ first if msienable=1, Legacy interrupt pins cannot be
+	 * used with MSI, hence MSI shall need to enabled first
+	 */
+	if (msienable) {
+		ret = hif_configure_irq(ol_sc);
+		if (ret < 0)
+			goto err_tgtstate;
+	}
 	hif_target_sync(ol_sc);
 	return 0;
 
@@ -3569,7 +3609,9 @@ err_tgtstate:
 err_enable_pci:
 	if (probe_again && (probe_again <= ATH_PCI_PROBE_RETRY_MAX)) {
 		int delay_time;
-
+		/* disable the pci */
+		hif_disable_pci(sc);
+		sc->pci_enabled = false;
 		HIF_INFO("%s: pci reprobe", __func__);
 		/* 10, 40, 90, 100, 100, ... */
 		delay_time = max(100, 10 * (probe_again * probe_again));
@@ -3590,7 +3632,9 @@ void hif_pci_irq_enable(struct hif_softc *scn, int ce_id)
 {
 	uint32_t tmp = 1 << ce_id;
 	struct hif_pci_softc *sc = HIF_GET_PCI_SOFTC(scn);
+        struct CE_state *CE_state = NULL;
 
+	CE_state = scn->ce_id_to_state[ce_id];
 	qdf_spin_lock_irqsave(&sc->irq_lock);
 	scn->ce_irq_summary &= ~tmp;
 	if (scn->ce_irq_summary == 0) {
@@ -3609,6 +3653,9 @@ void hif_pci_irq_enable(struct hif_softc *scn, int ce_id)
 					PCIE_INTR_ENABLE_ADDRESS));
 		}
 	}
+       if (msienable){
+	       ce_per_engine_handler_adjust(CE_state, 0);
+       }
 	if (scn->hif_init_done == true)
 		Q_TARGET_ACCESS_END(scn);
 	qdf_spin_unlock_irqrestore(&sc->irq_lock);
@@ -3625,6 +3672,12 @@ void hif_pci_irq_enable(struct hif_softc *scn, int ce_id)
  */
 void hif_pci_irq_disable(struct hif_softc *scn, int ce_id)
 {
+        struct CE_state *CE_state = NULL;
+	CE_state = scn->ce_id_to_state[ce_id];
+
+	 if (msienable){
+		 ce_per_engine_handler_adjust(CE_state, 1);
+	 }
 	/* For Rome only need to wake up target */
 	/* target access is maintained untill interrupts are re-enabled */
 	Q_TARGET_ACCESS_BEGIN(scn);
