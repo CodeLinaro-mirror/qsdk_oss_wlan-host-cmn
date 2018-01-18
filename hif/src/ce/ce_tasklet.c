@@ -403,9 +403,11 @@ irqreturn_t ce_dispatch_interrupt(int ce_id,
 		return IRQ_HANDLED;
 	}
 
+#if FEATURE_NAPI
 	if (hif_napi_enabled(hif_hdl, ce_id))
 		hif_napi_schedule(hif_hdl, ce_id);
 	else
+#endif
 		tasklet_schedule(&tasklet_entry->intr_tq);
 
 	return IRQ_HANDLED;

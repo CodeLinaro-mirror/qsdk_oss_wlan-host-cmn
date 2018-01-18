@@ -194,4 +194,7 @@ void hif_get_target_ce_config(struct CE_pipe_config **target_ce_config_ret,
 		int *target_service_to_ce_map_sz_ret,
 		struct shadow_reg_cfg **target_shadow_reg_cfg_ret,
 		int *shadow_cfg_sz_ret);
+void
+ce_per_engine_handler_adjust(struct CE_state *CE_state,
+                             int disable_copy_compl_intr);
 #endif /* __CE_H__ */

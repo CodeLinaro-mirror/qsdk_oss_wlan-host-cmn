@@ -1838,7 +1838,7 @@ static void ce_per_engine_service_fast(struct hif_softc *scn, int ce_id)
 int ce_per_engine_service(struct hif_softc *scn, unsigned int CE_id)
 {
 	struct CE_state *CE_state = scn->ce_id_to_state[CE_id];
-	uint32_t ctrl_addr = CE_state->ctrl_addr;
+	uint32_t ctrl_addr;
 	void *CE_context;
 	void *transfer_context;
 	qdf_dma_addr_t buf;
@@ -1852,6 +1852,11 @@ int ce_per_engine_service(struct hif_softc *scn, unsigned int CE_id)
 	uint32_t toeplitz_hash_result;
 	uint32_t mode = hif_get_conparam(scn);
 
+       if (CE_state == NULL) {
+               HIF_ERROR("%s: Error CE state =  NULL to CE id %d", __func__, CE_id);
+               return 0;
+       }
+
 	if (hif_is_nss_wifi_enabled(scn) && (CE_state->htt_rx_data))
 		return CE_state->receive_count;
 
@@ -1859,6 +1864,8 @@ int ce_per_engine_service(struct hif_softc *scn, unsigned int CE_id)
 		HIF_ERROR("[premature rc=0]");
 		return 0; /* no work done */
 	}
+
+        ctrl_addr = CE_state->ctrl_addr;
 
 	/* Clear force_break flag and re-initialize receive_count to 0 */
 	CE_state->receive_count = 0;
@@ -2104,7 +2111,7 @@ void ce_per_engine_service_any(int irq, struct hif_softc *scn)
  *
  * Called with target_lock held.
  */
-static void
+void
 ce_per_engine_handler_adjust(struct CE_state *CE_state,
 			     int disable_copy_compl_intr)
 {
