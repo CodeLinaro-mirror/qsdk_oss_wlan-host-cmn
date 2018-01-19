@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2016 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2016-2018 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -6775,7 +6775,7 @@ typedef struct {
  * @vdev_id: only applies if peer_ast_idx == INVALID
  * @ctrl_cmd: WMI_TX_DATA_TRAFFIC_CTRL_BLOCK or
  *                WMI_TX_DATA_TRAFFIC_CTRL_UNBLOCK
- * @field1: Indicates AC to be blocked or unblocked
+ * @wmm_ac: Indicates AC to be blocked or unblocked
  *      Bits  4-31 : Reserved (Shall be zero)
  *      Bits  0-3  : WMM AC NO [ BE (1), BK (2), VI (3), VO (4)]
  *      Intentionally started numbering from 1,
@@ -6785,7 +6785,7 @@ typedef struct {
 	uint32_t peer_ast_idx;
 	uint32_t vdev_id;
 	uint32_t ctrl_cmd;
-	uint32_t field1;
+	uint32_t wmm_ac;
 } wmi_host_tx_data_traffic_ctrl_event;
 
 enum {
@@ -6978,6 +6978,45 @@ typedef struct {
     uint8_t board_mcn_detail[WMI_HOST_BOARD_MCN_STRING_BUF_SIZE];
     uint32_t cal_ok; /* filled with CALIBRATION_STATUS enum value */
 } wmi_host_pdev_check_cal_version_event;
+
+#define WMI_HOST_SMART_LOG_SCENARIO_SET(flag, scenario) ((flag) |= (scenario))
+#define WMI_HOST_SMART_LOG_SCENARIO_GET(flag, scenario) ((flag) &  (scenario))
+
+/**
+ * typedef enum WMI_HOST_SMART_LOG_SCENARIO - Smart log scenarios to be
+ * enabled/disabled
+ * @WMI_HOST_SMART_LOG_ALL: All smart logging features.
+ * @WMI_HOST_SMART_LOG_CE_FULL_DETECT_BY_FW: CE with full detect by FW.
+ * @WMI_HOST_SMART_LOG_TX_RX_TIMEOUT: Tx/Rx timeout.
+ * @WMI_HOST_SMART_LOG_STA_KICKOUT: STA Kickout.
+ * @WMI_HOST_SMART_LOG_BCN_CMD_FAILURE: Beacon command failure.
+ * @WMI_HOST_SMART_LOG_P1_PING_FAILURE: P1 ping failure. Ping failure detection
+ * is done by host entities. So, host should be able to control the
+ * enable/disable of this feature. Yet, this is provided in case the
+ * corresponding FW specific debugs alone have to be enabled/disabled.
+ * @WMI_HOST_SMART_LOG_CONNECTION_FAILURE: Connection failure. Connection
+ * failure detection is done by host entities. So, host should be able to
+ * control the enable/disable of this feature. Yet, this is provided in case the
+ * corresponding FW specific debugs alone have to be enabled/disabled.
+ * @WMI_HOST_SMART_LOG_FW_INITIATED_PKT_LOG: FW Initiated packetlog.
+ * @WMI_HOST_SMART_LOG_EXTENSION_1: If WMI_HOST_SMART_LOG_EXTENSION_1 is set,
+ * then the 'log_case_ext_1' field in 'wmi_smart_logging' is used; else
+ * log_case_ext_1 is ignored.
+ */
+typedef enum {
+	WMI_HOST_SMART_LOG_ALL                      =        0x0,
+	WMI_HOST_SMART_LOG_CE_FULL_DETECT_BY_FW     =        0x1,
+	WMI_HOST_SMART_LOG_TX_RX_TIMEOUT            =        0x2,
+	WMI_HOST_SMART_LOG_STA_KICKOUT              =        0x4,
+	WMI_HOST_SMART_LOG_BCN_CMD_FAILURE          =        0x8,
+	WMI_HOST_SMART_LOG_P1_PING_FAILURE          =       0x10,
+	WMI_HOST_SMART_LOG_CONNECTION_FAILURE       =       0x20,
+	WMI_HOST_SMART_LOG_FW_INITIATED_PKT_LOG     =       0x40,
+
+	/* New scenarios to be added here */
+
+	WMI_HOST_SMART_LOG_EXTENSION_1              = 0x80000000,
+} WMI_HOST_SMART_LOG_SCENARIO;
 
 /*
  * struct wmi_fatal_condition_event: Fatal condition event param
