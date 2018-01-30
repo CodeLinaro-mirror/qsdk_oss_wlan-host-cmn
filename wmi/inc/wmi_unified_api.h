@@ -1335,4 +1335,10 @@ QDF_STATUS wmi_extract_swfda_vdev_id(void *wmi_hdl, void *evt_buf,
 QDF_STATUS wmi_unified_fils_discovery_send_cmd(void *wmi_hdl,
 				struct fd_params *param);
 
+QDF_STATUS wmi_extract_dfs_status_from_fw(void *wmi_hdl, void *evt_buf,
+		 A_UINT32 *dfs_status_check);
+
+QDF_STATUS wmi_unified_radar_found_indication_to_fw_cmd(void *wmi_hdl,
+				struct dfs_radar_found_params *param);
+
 #endif /* _WMI_UNIFIED_API_H_ */

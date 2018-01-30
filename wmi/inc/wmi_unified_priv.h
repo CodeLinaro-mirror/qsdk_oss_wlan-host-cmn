@@ -1210,6 +1210,12 @@ QDF_STATUS (*extract_swfda_vdev_id)(wmi_unified_t wmi_handle, void *evt_buf,
 
 QDF_STATUS (*send_fils_discovery_send_cmd)(wmi_unified_t wmi_handle,
 			struct fd_params *param);
+
+QDF_STATUS (*send_radar_found_indication_cmd)(wmi_unified_t wmi_handle,
+			struct dfs_radar_found_params *param);
+
+QDF_STATUS (*extract_dfs_status_from_fw)(wmi_unified_t wmi_handle,void *evt_buf,
+			A_UINT32 *dfs_status_check);
 };
 
 struct target_abi_version {

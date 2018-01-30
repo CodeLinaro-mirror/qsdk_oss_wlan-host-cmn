@@ -1466,6 +1466,41 @@ QDF_STATUS send_vdev_set_param_cmd_non_tlv(wmi_unified_t wmi_handle,
 	return QDF_STATUS_E_FAILURE;
 }
 
+QDF_STATUS send_radar_found_indication_cmd_non_tlv(wmi_unified_t wmi_handle,
+				struct dfs_radar_found_params *param)
+{
+	wmi_host_dfs_radar_found_cmd *cmd;
+	wmi_buf_t buf;
+
+	int len = sizeof(wmi_host_dfs_radar_found_cmd);
+
+	buf = wmi_buf_alloc(wmi_handle, len);
+	if (!buf) {
+		qdf_print("%s:wmi_buf_alloc failed\n", __func__);
+		return QDF_STATUS_E_FAILURE;
+	}
+
+	cmd = (wmi_host_dfs_radar_found_cmd *) wmi_buf_data(buf);
+	/* Fill the WMI structure (PRI, duration, SIDX) from
+	 * the radar_found_param structure and then send
+	 * out.
+	 */
+	cmd->pri_min_value = param->pri_min;
+	cmd->pri_max_value = param->pri_max;
+	cmd->duration_min_value = param->duration_min;
+	cmd->duration_max_value = param->duration_max;
+	cmd->sidx_min_value = param->sidx_min;
+	cmd->sidx_max_value = param->sidx_max;
+
+	if (wmi_unified_cmd_send(wmi_handle, buf, len,
+				WMI_HOST_DFS_RADAR_FOUND_CMDID)) {
+		qdf_print("%s:Failed to send WMI command \n",__func__);
+		return QDF_STATUS_E_FAILURE;
+	}
+
+	return QDF_STATUS_SUCCESS;
+}
+
 /**
  *  send_vdev_sifs_trigger_cmd_non_tlv() - WMI vdev sifs trigger param function
  *
@@ -8241,6 +8276,24 @@ QDF_STATUS send_wds_entry_list_cmd_non_tlv(wmi_unified_t wmi_handle)
 	return QDF_STATUS_SUCCESS;
 }
 
+static QDF_STATUS extract_dfs_status_check_event_non_tlv(wmi_unified_t
+        wmi_handle, void *evt_buf, A_UINT32 *fw_dfs_status_code)
+{
+    wmi_host_dfs_status_check_event *ev =
+        (wmi_host_dfs_status_check_event *) evt_buf;
+
+    if ((ev->status == WMI_HOST_DFS_CHECK_PASSED) ||
+        (ev->status == WMI_HOST_DFS_CHECK_FAILED) ||
+        (ev->status == WMI_HOST_DFS_CHECK_HW_RADAR)) {
+        *fw_dfs_status_code = ev->status;
+        return QDF_STATUS_SUCCESS;
+    } else {
+        qdf_print("%s..Invalid status code : %d received\n",__func__,ev->status);
+        return QDF_STATUS_E_FAILURE;
+    }
+
+}
+
 
 struct wmi_ops non_tlv_ops =  {
 	.send_vdev_create_cmd = send_vdev_create_cmd_non_tlv,
@@ -8475,6 +8528,8 @@ struct wmi_ops non_tlv_ops =  {
 	.send_fils_discovery_send_cmd = send_fils_discovery_send_cmd_non_tlv,
 	.extract_esp_estimation_ev_param =
 				extract_esp_estimation_ev_param_non_tlv,
+	.send_radar_found_indication_cmd = send_radar_found_indication_cmd_non_tlv,
+	.extract_dfs_status_from_fw = extract_dfs_status_check_event_non_tlv,
 };
 
 /**
@@ -8622,7 +8677,8 @@ static void populate_non_tlv_service(uint32_t *wmi_service)
 	wmi_service[wmi_service_ext_msg] = WMI_SERVICE_UNAVAILABLE;
 	wmi_service[wmi_service_mawc] = WMI_SERVICE_UNAVAILABLE;
         wmi_service[wmi_service_extended_nss_support] = WMI_SERVICE_EXTENDED_NSS_SUPPORT;
-
+	wmi_service[wmi_service_host_dfs_check_support] =
+				 WMI_SERVICE_HOST_DFS_CHECK_SUPPORT;
 }
 
 /**
@@ -8727,6 +8783,8 @@ static void populate_non_tlv_events_id(uint32_t *event_ids)
 					WMI_HOST_SWFDA_EVENTID;
 	event_ids[wmi_esp_estimate_event_id] =
 					WMI_ESP_ESTIMATE_EVENTID;
+	event_ids[wmi_host_dfs_status_check_event_id] =
+					WMI_HOST_DFS_STATUS_CHECK_EVENTID;
 }
 
 /**

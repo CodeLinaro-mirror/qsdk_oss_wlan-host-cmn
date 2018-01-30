@@ -575,6 +575,18 @@ QDF_STATUS wmi_unified_vdev_set_param_send(void *wmi_hdl,
 	return QDF_STATUS_E_FAILURE;
 }
 
+
+QDF_STATUS wmi_unified_radar_found_indication_to_fw_cmd(void *wmi_hdl,
+				struct dfs_radar_found_params *param)
+{
+	wmi_unified_t wmi_handle = (wmi_unified_t) wmi_hdl;
+
+	if (wmi_handle->ops->send_radar_found_indication_cmd)
+		return wmi_handle->ops->send_radar_found_indication_cmd(wmi_handle,
+				  param);
+
+	return QDF_STATUS_E_FAILURE;
+}
 /**
  *  wmi_unified_sifs_trigger_send() - WMI vdev sifs trigger parameter function
  *  @param wmi_handle      : handle to WMI.
@@ -6621,6 +6633,28 @@ QDF_STATUS wmi_extract_smartlog_ev(void *wmi_hdl,
 
 	if (wmi->ops->extract_smartlog_event)
 		return wmi->ops->extract_smartlog_event(wmi, evt_buf, ev);
+
+	return QDF_STATUS_E_FAILURE;
+}
+
+/**
+ * wmi_extract_dfs_status_check() - extract dfs status check event
+ * from FW.
+ * @wmi_handle: wmi handle
+ * @param evt_buf: pointer to event buffer
+ * @param dfs_status_check: Pointer to hold the status event
+ *
+ * Return: QDF_STATUS_SUCCESS on success and QDF_STATUS_E_FAILURE for failure
+ */
+
+QDF_STATUS wmi_extract_dfs_status_from_fw(void *wmi_hdl, void *evt_buf,
+	  A_UINT32 *dfs_status_check)
+{
+	wmi_unified_t wmi_handle = (wmi_unified_t) wmi_hdl;
+
+	if (wmi_handle->ops->extract_dfs_status_from_fw)
+		return wmi_handle->ops->extract_dfs_status_from_fw(wmi_handle,
+				evt_buf, dfs_status_check);
 
 	return QDF_STATUS_E_FAILURE;
 }

@@ -141,3 +141,6 @@ QDF_STATUS send_btcoex_wlan_priority_cmd_non_tlv(wmi_unified_t wmi_handle, int v
 
 QDF_STATUS send_fils_discovery_send_cmd_non_tlv(wmi_unified_t wmi_handle,
 				struct fd_params *param);
+
+QDF_STATUS send_radar_found_indication_cmd_non_tlv(wmi_unified_t wmi_handle,
+				struct dfs_radar_found_params *param);

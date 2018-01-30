@@ -522,6 +522,9 @@ typedef enum _ol_ath_param_t {
 	OL_ATH_PARAM_PAPI_ENABLE = 377,
 #endif
 	OL_ATH_PARAM_NF_THRESH = 378,
+#if ATH_SUPPORT_DFS
+	OL_ATH_PARAM_DFS_HOST_WAIT_TIMEOUT = 379,
+#endif
 } ol_ath_param_t;
 
 /*
