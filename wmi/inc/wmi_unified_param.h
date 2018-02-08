@@ -282,8 +282,28 @@ typedef enum {
 typedef enum {
 	WMI_HOST_VDEV_START_OK = 0,
 	WMI_HOST_VDEV_START_CHAN_INVALID,
+	WMI_HOST_VDEV_START_CHAN_BLOCKED,
 } WMI_HOST_VDEV_START_STATUS;
 
+/*
+ * Host DFS check status
+ * WMI_HOST_DFS_CHECK_STATUS
+ */
+typedef enum {
+    /** Host indicates RADAR detected and the FW confirms it to be spoof radar
+     * to host - WMI_HOST_DFS_CHECK_PASSED
+     */
+    WMI_HOST_DFS_STATUS_CHECK_PASSED = 0,
+    /** Host doesnt indicate RADAR detected OR Spoof radar parameters indicated
+     * by WMI_HOST_DFS_RADAR_FOUND_CMDID doesnt match -
+     * WMI_HOST_DFS_CHECK_FAILED
+     */
+    WMI_HOST_DFS_STATUS_CHECK_FAILED = 1,
+    /** Host indicates RADAR detected and the FW confirms it to be real HW radar
+     * to host - WMI_HOST_DFS_CHECK_HW_RADAR
+     */
+    WMI_HOST_DFS_STATUS_CHECK_HW_RADAR = 2,
+} WMI_HOST_DFS_STATUS_CHECK_STATUS;
 /*
  * Needs to be removed and use channel_param based
  * on how it is processed
@@ -4999,6 +5019,7 @@ typedef enum {
 	wmi_debug_fatal_condition_eventid,
 	wmi_host_swfda_event_id,
 	wmi_esp_estimate_event_id,
+	wmi_host_dfs_status_check_event_id,
 	wmi_events_max,
 } wmi_conv_event_id;
 
@@ -5370,6 +5391,7 @@ typedef enum {
 	wmi_service_extended_nss_support,
 	wmi_service_band_filter_switch_support,
 	wmi_service_smart_logging_support,
+	wmi_service_host_dfs_check_support,
 
 	wmi_services_max,
 } wmi_conv_service_ids;
