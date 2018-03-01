@@ -4360,6 +4360,7 @@ send_proxy_ast_reserve_cmd_non_tlv(wmi_unified_t wmi_handle,
 		WMI_PDEV_RESERVE_AST_ENTRY_CMDID);
 }
 
+#if ATH_SUPPORT_FIPS
 /**
  * send_pdev_fips_cmd_non_tlv() - send pdev fips cmd to fw
  * @wmi_handle: wmi handle
@@ -4516,6 +4517,7 @@ send_pdev_fips_cmd_non_tlv(wmi_unified_t wmi_handle,
 
 	return retval;
 }
+#endif
 
 /**
  * send_pdev_set_chan_cmd_non_tlv() - send pdev set chan cmd to fw
@@ -6103,6 +6105,7 @@ static QDF_STATUS extract_dcs_im_tgt_stats_non_tlv(wmi_unified_t wmi_handle,
 	return QDF_STATUS_SUCCESS;
 }
 
+#if ATH_SUPPORT_FIPS
 /**
  * extract_fips_event_error_status_non_tlv() - extract fips event error status
  * @wmi_handle: wmi handle
@@ -6183,6 +6186,7 @@ static QDF_STATUS extract_fips_event_data_non_tlv(wmi_unified_t wmi_handle,
 	*data_len = event->data_len;
 	return QDF_STATUS_SUCCESS;
 }
+#endif
 
 /**
  * extract_vdev_start_resp_non_tlv() - extract vdev start response
@@ -8330,7 +8334,9 @@ struct wmi_ops non_tlv_ops =  {
 	.send_set_atf_grouping_cmd = send_set_atf_grouping_cmd_non_tlv,
 	.send_set_atf_grp_ac_cmd = send_set_atf_grp_ac_cmd_non_tlv,
 	.send_set_bwf_cmd = send_set_bwf_cmd_non_tlv,
+#if ATH_SUPPORT_FIPS
 	.send_pdev_fips_cmd = send_pdev_fips_cmd_non_tlv,
+#endif
 	.send_wlan_profile_enable_cmd = send_wlan_profile_enable_cmd_non_tlv,
 	.send_wlan_profile_trigger_cmd = send_wlan_profile_trigger_cmd_non_tlv,
 	.send_pdev_set_chan_cmd = send_pdev_set_chan_cmd_non_tlv,
@@ -8509,9 +8515,11 @@ struct wmi_ops non_tlv_ops =  {
 #if ATH_SUPPORT_NAC_RSSI
 	.extract_vdev_nac_rssi_stats = extract_vdev_nac_rssi_stats_non_tlv,
 #endif
+#if ATH_SUPPORT_FIPS
 	.extract_fips_event_data = extract_fips_event_data_non_tlv,
 	.extract_fips_event_error_status =
 				extract_fips_event_error_status_non_tlv,
+#endif
 	.extract_mumimo_tx_count_ev_param =
 				extract_mumimo_tx_count_ev_param_non_tlv,
 	.extract_peer_gid_userpos_list_ev_param =
