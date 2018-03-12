@@ -4897,6 +4897,7 @@ typedef enum {
 	wmi_peer_gid_userpos_list_event_id,
 	wmi_pdev_check_cal_version_event_id,
 	wmi_atf_peer_stats_event_id,
+	wmi_pdev_wds_entry_list_event_id,
 
 	wmi_events_max,
 } wmi_conv_event_id;
@@ -6842,5 +6843,21 @@ typedef struct {
     uint32_t cal_ok; /* filled with CALIBRATION_STATUS enum value */
 } wmi_host_pdev_check_cal_version_event;
 
+typedef struct {
+     /** peer MAC address */
+     wmi_host_mac_addr peer_macaddr;
+     /** wds MAC addr */
+     wmi_host_mac_addr wds_macaddr;
+     /* Flags associated with WDS entry */
+     A_UINT32 flags;
+} wmi_pdev_wds_entry;
+
+typedef struct {
+     /* number of WDS entries */
+     A_UINT32 num_entries;
+    wmi_pdev_wds_entry wds_entry[0];
+} wmi_pdev_wds_entry_dump_event;
+
+#define WMI_PDEV_WDS_ENTRY_LIST_EVENTID 0x9040
 #endif /* _WMI_UNIFIED_PARAM_H_ */
 
