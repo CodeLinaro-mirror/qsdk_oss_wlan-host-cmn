@@ -525,6 +525,9 @@ typedef enum _ol_ath_param_t {
 #if ATH_SUPPORT_DFS
 	OL_ATH_PARAM_DFS_HOST_WAIT_TIMEOUT = 379,
 #endif
+#if ATH_SUPPORT_ZERO_CAC_DFS
+	OL_ATH_PARAM_PRECAC_CHAN_STATE = 380,
+#endif
 } ol_ath_param_t;
 
 /*
