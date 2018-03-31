@@ -109,8 +109,8 @@ static inline void  __qdf_hrtimer_init(__qdf_hrtimer_data_t *timer,
 	timer->ctx = ctx;
 
 	if (timer->ctx == QDF_CONTEXT_HARDWARE) {
-		hrtimer->function = cback;
 		hrtimer_init(hrtimer, clock, mode);
+		hrtimer->function = cback;
 	} else if (timer->ctx == QDF_CONTEXT_TASKLET) {
 		tasklet_hrtimer_init(tasklet_hrtimer, cback, clock, mode);
 	}
