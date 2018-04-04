@@ -35,6 +35,7 @@
 
 #include <i_qdf_time.h>
 
+typedef __qdf_ktime_t qdf_ktime_t;
 typedef __qdf_time_t qdf_time_t;
 
 /**
