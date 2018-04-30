@@ -57,12 +57,7 @@
 #include <qdf_types.h>
 #include <asm/io.h>
 #include <asm/byteorder.h>
-
-#ifdef QCA_PARTNER_PLATFORM
-#include "ath_carr_pltfrm.h"
-#else
 #include <linux/byteorder/generic.h>
-#endif
 
 /*
  * Generic compiler-dependent macros if defined by the OS
