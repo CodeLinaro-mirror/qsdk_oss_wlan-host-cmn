@@ -529,6 +529,7 @@ typedef enum _ol_ath_param_t {
 	OL_ATH_PARAM_PRECAC_CHAN_STATE = 380,
 	OL_ATH_PARAM_PRECAC_INTER_CHANNEL = 381,
 #endif
+        OL_ATH_PARAM_CHAN_NON_WIFI = 382,
 } ol_ath_param_t;
 
 /*
