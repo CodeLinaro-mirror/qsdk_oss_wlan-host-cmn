@@ -77,5 +77,10 @@ QDF_STATUS hif_initialize_ahb_ops(struct hif_bus_ops *bus_ops)
  */
 int hif_ahb_get_context_size(void)
 {
-	return sizeof(struct HIF_CE_state);
+    /** 
+      * Since AHB bus driver reuse PCI APIs and its context template,
+      * AHB context must have same size as hif_pci_softc.
+     */
+
+    return sizeof(struct hif_pci_softc);
 }
