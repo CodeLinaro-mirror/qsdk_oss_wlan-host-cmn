@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2016-2017 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2016-2018 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -531,7 +531,8 @@ typedef enum _ol_ath_param_t {
 #endif
 	OL_ATH_PARAM_SET_WLANSTATS = 382,
 	OL_ATH_PARAM_GET_WLANSTATS = 383,
-        OL_ATH_PARAM_CHAN_NON_WIFI = 384,
+        OL_ATH_PARAM_ACTIVITY_FACTOR = 384,
+        OL_ATH_PARAM_CHAN_NON_WIFI = 385,
 } ol_ath_param_t;
 
 /*
