@@ -812,6 +812,21 @@ static inline struct sk_buff *__qdf_nbuf_copy(struct sk_buff *skb)
 	return skb_new;
 }
 
+/**
+ * __qdf_nbuf_record_rx_queue()
+ * @skb: Pointer to network buffer
+ * @rx_queue: hardware queue to be used
+ *
+ * This API determines which hardware queue to send the skb to.
+ *
+ * Return: void
+ */
+static inline void __qdf_nbuf_record_rx_queue(struct sk_buff *skb, uint16_t rx_queue)
+{
+	skb_record_rx_queue(skb, rx_queue);
+}
+
+
 #define __qdf_nbuf_reserve      skb_reserve
 
 

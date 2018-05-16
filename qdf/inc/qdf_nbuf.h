@@ -554,6 +554,11 @@ static inline qdf_nbuf_t qdf_nbuf_copy(qdf_nbuf_t buf)
 	return __qdf_nbuf_copy(buf);
 }
 
+static inline void qdf_nbuf_record_rx_queue(qdf_nbuf_t buf, uint16_t rx_queue)
+{
+	__qdf_nbuf_record_rx_queue(buf, rx_queue);
+}
+
 static inline QDF_STATUS qdf_nbuf_cat(qdf_nbuf_t dst, qdf_nbuf_t src)
 {
 	return __qdf_nbuf_cat(dst, src);
