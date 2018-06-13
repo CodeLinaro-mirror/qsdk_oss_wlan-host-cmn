@@ -6731,6 +6731,7 @@ typedef struct {
 	uint32_t chan_tx_pwr_tp;
 	uint32_t rx_frame_count;
 	uint32_t rx_11b_mode_data_duration;
+	uint32_t my_bss_rx_cycle_count;
 } wmi_host_chan_info_event;
 
 /**
