@@ -70,6 +70,62 @@
 #define __qdf_unlikely(_expr)   unlikely(_expr)
 #define __qdf_likely(_expr)     likely(_expr)
 
+/*
+ * Declare ewma macro
+ */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(4,3,0)
+#include <linux/average.h>
+#define _QDF_DECLARE_EWMA(name, _factor, _weight) DECLARE_EWMA(name, _factor, _weight)
+#else
+/*
+ * Arguably EWMA backport should be hooked up to
+ * stock driver headers but it's not that
+ * straightforward and it's a waste of time trying
+ * to put it there.
+ *
+ * The below define was shamelessly copied from
+ * linux-4.10 source.
+ */
+
+#define _QDF_DECLARE_EWMA(name, _factor, _weight)				\
+    struct ewma_##name {						\
+        unsigned long internal;					\
+    };								\
+static inline void ewma_##name##_init(struct ewma_##name *e)	\
+{								\
+    BUILD_BUG_ON(!__builtin_constant_p(_factor));		\
+    BUILD_BUG_ON(!__builtin_constant_p(_weight));		\
+    BUILD_BUG_ON_NOT_POWER_OF_2(_factor);			\
+    BUILD_BUG_ON_NOT_POWER_OF_2(_weight);			\
+    e->internal = 0;					\
+}								\
+static inline unsigned long					\
+ewma_##name##_read(struct ewma_##name *e)			\
+{								\
+    BUILD_BUG_ON(!__builtin_constant_p(_factor));		\
+    BUILD_BUG_ON(!__builtin_constant_p(_weight));		\
+    BUILD_BUG_ON_NOT_POWER_OF_2(_factor);			\
+    BUILD_BUG_ON_NOT_POWER_OF_2(_weight);			\
+    return e->internal >> ilog2(_factor);			\
+}								\
+static inline void ewma_##name##_add(struct ewma_##name *e,	\
+        unsigned long val)		\
+{								\
+    unsigned long internal = ACCESS_ONCE(e->internal);	\
+    unsigned long weight = ilog2(_weight);			\
+    unsigned long factor = ilog2(_factor);			\
+    \
+    BUILD_BUG_ON(!__builtin_constant_p(_factor));		\
+    BUILD_BUG_ON(!__builtin_constant_p(_weight));		\
+    BUILD_BUG_ON_NOT_POWER_OF_2(_factor);			\
+    BUILD_BUG_ON_NOT_POWER_OF_2(_weight);			\
+    \
+    ACCESS_ONCE(e->internal) = internal ?			\
+    (((internal << weight) - internal) +		\
+     (val << factor)) >> weight :		\
+    (val << factor);				\
+}
+#endif
 /**
  * __qdf_status_to_os_return() - translates qdf_status types to linux return types
  * @status: status to translate

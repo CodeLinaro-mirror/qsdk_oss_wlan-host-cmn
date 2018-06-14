@@ -427,4 +427,7 @@ uint64_t qdf_get_totalramsize(void)
 	return __qdf_get_totalramsize();
 }
 
+
+#define QDF_DECLARE_EWMA(name, _factor, _weight) _QDF_DECLARE_EWMA(name, _factor, _weight)
+
 #endif /*_QDF_UTIL_H*/
