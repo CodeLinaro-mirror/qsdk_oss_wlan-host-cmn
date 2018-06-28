@@ -6719,6 +6719,11 @@ typedef struct {
  * @chan_tx_pwr_tp: channel tx power per throughput
  * @rx_frame_count: rx frame count
  * @rx_11b_mode_data_duration: 11b mode data duration
+ * @my_bss_rx_cycle_count: own bss rx cycle count
+ * @tx_frame_count: tx frame count
+ * @rx_clear_ext20_count: ext20 frame count
+ * @rx_clear_ext40_count: ext40 frame count
+  @rx_clear_ext80_count: ext80 frame count
  */
 typedef struct {
 	uint32_t err_code;
@@ -6732,6 +6737,10 @@ typedef struct {
 	uint32_t rx_frame_count;
 	uint32_t rx_11b_mode_data_duration;
 	uint32_t my_bss_rx_cycle_count;
+	uint32_t tx_frame_count;
+	uint32_t rx_clear_ext20_count;
+	uint32_t rx_clear_ext40_count;
+	uint32_t rx_clear_ext80_count;
 } wmi_host_chan_info_event;
 
 /**
