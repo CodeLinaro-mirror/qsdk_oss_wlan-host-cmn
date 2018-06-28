@@ -2318,6 +2318,10 @@ QDF_STATUS send_scan_chan_list_cmd_non_tlv(wmi_unified_t wmi_handle,
 			WMI_SET_CHANNEL_FLAG(&(cmd->chan_info[i]),
 					WMI_CHAN_FLAG_PASSIVE);
 
+		if (param->ch_param[i].dfs_set)
+			WMI_SET_CHANNEL_FLAG(&(cmd->chan_info[i]),
+					WMI_CHAN_FLAG_DFS);
+
 		if (param->ch_param[i].allow_vht)
 			WMI_SET_CHANNEL_FLAG(&(cmd->chan_info[i]),
 					WMI_CHAN_FLAG_ALLOW_VHT);
