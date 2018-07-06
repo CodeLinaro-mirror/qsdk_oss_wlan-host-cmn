@@ -8688,6 +8688,8 @@ static void populate_non_tlv_service(uint32_t *wmi_service)
         wmi_service[wmi_service_extended_nss_support] = WMI_SERVICE_EXTENDED_NSS_SUPPORT;
 	wmi_service[wmi_service_host_dfs_check_support] =
 				 WMI_SERVICE_HOST_DFS_CHECK_SUPPORT;
+	wmi_service[wmi_service_host_htt_assert_trigger_support] =
+				 WMI_SERVICE_HTT_ASSERT_TRIGGER_SUPPORT;
 }
 
 /**
