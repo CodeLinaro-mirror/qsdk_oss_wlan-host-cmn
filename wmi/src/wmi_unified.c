@@ -1768,7 +1768,6 @@ int wmi_unified_cmd_send(wmi_unified_t wmi_handle, wmi_buf_t buf, uint32_t len,
 	HTC_PACKET *pkt;
 	A_STATUS status;
 	uint16_t htc_tag = 0;
-
 #ifndef LEGACY_WIN_HTC
 	if (wmi_get_runtime_pm_inprogress(wmi_handle)) {
 		if (wmi_is_runtime_pm_cmd(cmd_id))
@@ -1838,6 +1837,9 @@ int wmi_unified_cmd_send(wmi_unified_t wmi_handle, wmi_buf_t buf, uint32_t len,
 		wmi_stop(wmi_handle);
 		htc_fw_event_handler(wmi_handle->htc_handle, QDF_STATUS_E_RESOURCES);
 		dump_stack();
+		if (wmi_service_enabled(wmi_handle,wmi_service_host_htt_assert_trigger_support))
+			fw_hang_event_handler(wmi_handle->htc_handle, QDF_STATUS_E_RESOURCES);
+
 		return QDF_STATUS_E_BUSY;
 	}
 

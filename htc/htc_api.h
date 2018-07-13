@@ -56,6 +56,7 @@ typedef void (*HTC_TARGET_FAILURE)(void *Instance, QDF_STATUS Status);
 typedef struct _HTC_INIT_INFO {
 	void *pContext;         /* context for target notifications */
 	void (*TargetFailure)(void *Instance, QDF_STATUS Status);
+	void (*FWhangFailure)(void *Instance, QDF_STATUS Status);
 	void (*TargetSendSuspendComplete)(void *ctx, bool is_nack);
 } HTC_INIT_INFO;
 
@@ -677,6 +678,8 @@ void htc_set_target_failure_callback(HTC_HANDLE HTCHandle,
  +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++*/
 
 void htc_fw_event_handler(void *context, QDF_STATUS status);
+
+void fw_hang_event_handler(void *context, QDF_STATUS status);
 
 /* internally used functions for testing... */
 void htc_enable_recv(HTC_HANDLE HTCHandle);
