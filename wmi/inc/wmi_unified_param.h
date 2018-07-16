@@ -5394,6 +5394,7 @@ typedef enum {
 	wmi_service_band_filter_switch_support,
 	wmi_service_smart_logging_support,
 	wmi_service_host_dfs_check_support,
+	wmi_service_host_htt_assert_trigger_support,
 
 	wmi_services_max,
 } wmi_conv_service_ids;
