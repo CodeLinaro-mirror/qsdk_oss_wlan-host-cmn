@@ -425,13 +425,13 @@ void htc_fw_event_handler(void *context, QDF_STATUS status)
 	}
 }
 
-void fw_hang_event_handler(void *context, QDF_STATUS status)
+void fw_hang_event_handler(void *context)
 {
 	HTC_TARGET *target = (HTC_TARGET *) context;
 	HTC_INIT_INFO *initInfo = &target->HTCInitInfo;
 
 	/* check if target failure handler exists and pass error code to it. */
 	if (target->HTCInitInfo.FWhangFailure != NULL) {
-		initInfo->FWhangFailure(initInfo->pContext, status);
+		initInfo->FWhangFailure(initInfo->pContext);
 	}
 }
