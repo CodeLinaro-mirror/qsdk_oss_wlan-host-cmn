@@ -5364,6 +5364,7 @@ typedef enum {
 	wmi_service_extended_nss_support,
 	wmi_service_band_filter_switch_support,
 	wmi_service_smart_logging_support,
+	wmi_service_cfr_capture_support,
 
 	wmi_services_max,
 } wmi_conv_service_ids;
