@@ -8670,7 +8670,6 @@ static void populate_non_tlv_service(uint32_t *wmi_service)
 				WMI_SERVICE_PROG_GPIO_BAND_SELECT;
 	wmi_service[wmi_service_smart_logging_support] =
 				WMI_SERVICE_SMART_LOGGING_SUPPORT;
-
 	wmi_service[wmi_service_roam_scan_offload] = WMI_SERVICE_UNAVAILABLE;
 	wmi_service[wmi_service_arpns_offload] = WMI_SERVICE_UNAVAILABLE;
 	wmi_service[wmi_service_nlo] = WMI_SERVICE_UNAVAILABLE;
@@ -8734,6 +8733,8 @@ static void populate_non_tlv_service(uint32_t *wmi_service)
 				 WMI_SERVICE_HOST_DFS_CHECK_SUPPORT;
 	wmi_service[wmi_service_host_htt_assert_trigger_support] =
 				 WMI_SERVICE_HTT_ASSERT_TRIGGER_SUPPORT;
+	wmi_service[wmi_service_cfr_capture_support] =
+				 WMI_SERVICE_CFR_CAPTURE_SUPPORT;
 }
 
 /**
