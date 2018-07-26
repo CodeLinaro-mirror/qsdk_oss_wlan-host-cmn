@@ -1216,6 +1216,9 @@ QDF_STATUS (*send_radar_found_indication_cmd)(wmi_unified_t wmi_handle,
 
 QDF_STATUS (*extract_dfs_status_from_fw)(wmi_unified_t wmi_handle,void *evt_buf,
 			A_UINT32 *dfs_status_check);
+
+QDF_STATUS (*send_peer_del_all_wds_entries_cmd)(wmi_unified_t wmi_handle,
+			struct peer_del_all_wds_entries_params *param);
 };
 
 struct target_abi_version {

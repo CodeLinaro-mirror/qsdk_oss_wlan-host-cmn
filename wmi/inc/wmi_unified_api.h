@@ -1341,4 +1341,7 @@ QDF_STATUS wmi_extract_dfs_status_from_fw(void *wmi_hdl, void *evt_buf,
 QDF_STATUS wmi_unified_radar_found_indication_to_fw_cmd(void *wmi_hdl,
 				struct dfs_radar_found_params *param);
 
+QDF_STATUS wmi_unified_peer_del_all_wds_entries_cmd_send(void *wmi_hdl,
+				struct peer_del_all_wds_entries_params *param);
+
 #endif /* _WMI_UNIFIED_API_H_ */
