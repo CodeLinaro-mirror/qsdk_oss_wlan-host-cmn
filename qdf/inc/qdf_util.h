@@ -427,7 +427,8 @@ uint64_t qdf_get_totalramsize(void)
 	return __qdf_get_totalramsize();
 }
 
-
+#ifdef ATH_SUPPORT_RDKB
 #define QDF_DECLARE_EWMA(name, _factor, _weight) _QDF_DECLARE_EWMA(name, _factor, _weight)
+#endif
 
 #endif /*_QDF_UTIL_H*/
