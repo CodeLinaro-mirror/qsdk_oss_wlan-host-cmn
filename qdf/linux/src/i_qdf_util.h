@@ -70,6 +70,7 @@
 #define __qdf_unlikely(_expr)   unlikely(_expr)
 #define __qdf_likely(_expr)     likely(_expr)
 
+#ifdef ATH_SUPPORT_RDKB
 /*
  * Declare ewma macro
  */
@@ -126,6 +127,7 @@ static inline void ewma_##name##_add(struct ewma_##name *e,	\
     (val << factor);				\
 }
 #endif
+#endif // ATH_SUPPORT_RDKB
 /**
  * __qdf_status_to_os_return() - translates qdf_status types to linux return types
  * @status: status to translate

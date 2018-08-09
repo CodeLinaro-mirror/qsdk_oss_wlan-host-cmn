@@ -6738,10 +6738,12 @@ typedef struct {
 	uint32_t rx_frame_count;
 	uint32_t rx_11b_mode_data_duration;
 	uint32_t my_bss_rx_cycle_count;
+#ifdef ATH_SUPPORT_RDKB
 	uint32_t tx_frame_count;
 	uint32_t rx_clear_ext20_count;
 	uint32_t rx_clear_ext40_count;
 	uint32_t rx_clear_ext80_count;
+#endif
 } wmi_host_chan_info_event;
 
 /**
