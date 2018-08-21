@@ -337,6 +337,9 @@ QDF_STATUS wmi_unified_peer_flush_tids_send(void *wmi_hdl,
 					 uint8_t peer_addr[IEEE80211_ADDR_LEN],
 					 struct peer_flush_params *param);
 
+QDF_STATUS wmi_unified_peer_cfr_capture_send(void *wmi_hdl,
+					struct peer_cfr_params *param);
+
 QDF_STATUS wmi_set_peer_param_send(void *wmi_hdl,
 				uint8_t peer_addr[IEEE80211_ADDR_LEN],
 				struct peer_set_params *param);
