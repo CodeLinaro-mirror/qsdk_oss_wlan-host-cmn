@@ -505,6 +505,7 @@ typedef enum _ol_ath_param_t {
 	OL_ATH_PARAM_CHAN_FREE  = 366,
 	OL_ATH_PARAM_CHAN_AP_TX_UTIL = 367,
 	OL_ATH_PARAM_CHAN_OBSS_RX_UTIL  =368,
+	OL_ATH_PARAM_PERIODIC_CFR_CAPTURE = 369,
 
 } ol_ath_param_t;
 

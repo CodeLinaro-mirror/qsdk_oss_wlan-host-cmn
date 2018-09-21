@@ -629,6 +629,27 @@ struct peer_flush_params {
 	uint8_t vdev_id;
 };
 
+#define WMI_HOST_PEER_CFR_TIMER_ENABLE   1
+#define WMI_HOST_PEER_CFR_TIMER_DISABLE  0
+
+/**
+ * struct peer_cfr_params - peer cfr capture cmd parameter
+ * @request: enable/disable cfr capture
+ * @macaddr: macaddr of the client
+ * @vdev_id: vdev id
+ * @periodicity: cfr capture period
+ * @bandwidth: bandwidth of cfr capture
+ * @capture_method: cfr capture method/type
+ */
+struct peer_cfr_params {
+	uint32_t request;
+	uint8_t  *macaddr;
+	uint32_t vdev_id;
+	uint32_t periodicity;
+	uint32_t bandwidth;
+	uint32_t capture_method;
+};
+
 /**
  * struct peer_set_params - peer set cmd parameter
  * @param_id: parameter id
@@ -5117,6 +5138,7 @@ typedef enum {
 	wmi_pdev_param_rx_mitigation,
 	wmi_pdev_param_dyn_auto_burst,
 	wmi_pdev_param_esp_indication_period,
+	wmi_pdev_param_per_peer_prd_cfr_enable,
 	wmi_pdev_param_max,
 } wmi_conv_pdev_params_id;
 

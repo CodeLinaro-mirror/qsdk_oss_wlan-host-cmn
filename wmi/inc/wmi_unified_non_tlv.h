@@ -49,6 +49,9 @@ QDF_STATUS send_peer_flush_tids_cmd_non_tlv(wmi_unified_t wmi,
 					 uint8_t peer_addr[IEEE80211_ADDR_LEN],
 					 struct peer_flush_params *param);
 
+QDF_STATUS send_peer_cfr_capture_cmd_non_tlv(wmi_unified_t wmi,
+					struct peer_cfr_params *param);
+
 QDF_STATUS send_peer_delete_cmd_non_tlv(wmi_unified_t wmi,
 				    uint8_t peer_addr[IEEE80211_ADDR_LEN],
 				    uint8_t vdev_id);
