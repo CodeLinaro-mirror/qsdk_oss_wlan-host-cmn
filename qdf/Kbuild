@@ -4,6 +4,8 @@ endif
 
 DEPTH := ../..
 
+HOST_CMN_CONVG_SRC := $(DEPTH)/cmn_dev
+
 include $(obj)/$(DEPTH)/os/linux/Makefile-linux.common
 
 INCS += -Iinclude/nbuf -Iinclude/net -Iinclude/os
@@ -42,8 +44,6 @@ linux/src/qdf_perf.o        \
 linux/src/qdf_threads.o     \
 linux/src/qdf_trace.o \
 linux/src/qdf_vfs.o \
-src/qdf_flex_mem.o \
-src/qdf_types.o \
 $(HOST_CMN_CONVG_SRC)/qal/linux/src/qal_vbus_dev.o \
 #linux/src/qdf_net.o \
 #linux/src/qdf_net_event.o \

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2016 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2014-2016, 2018 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -100,6 +100,17 @@
 static inline int qdf_status_to_os_return(QDF_STATUS status)
 {
 	return __qdf_status_to_os_return(status);
+}
+
+/**
+ * qdf_status_from_os_return() - map OS specific return code to a QDF_STATUS
+ * @rc: the input return code to map
+ *
+ * Return: QDF_STATUS
+ */
+static inline QDF_STATUS qdf_status_from_os_return(int rc)
+{
+	return __qdf_status_from_os_return(rc);
 }
 
 /**
