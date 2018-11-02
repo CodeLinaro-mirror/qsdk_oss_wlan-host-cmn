@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2013-2016 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2013-2016, 2018 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -47,6 +47,7 @@
 #include <linux/seq_file.h>
 #include "qdf_status.h"
 #include "qdf_atomic.h"
+#include "qdf_debugfs.h"
 #ifdef CONFIG_CNSS
 #include <net/cnss.h>
 #else
@@ -1145,7 +1146,7 @@ static void hif_runtime_pm_debugfs_create(struct hif_pci_softc *sc)
  */
 static void hif_runtime_pm_debugfs_remove(struct hif_pci_softc *sc)
 {
-	debugfs_remove(sc->pm_dentry);
+	qdf_debugfs_remove_file(sc->pm_dentry);
 }
 #else
 static inline void hif_runtime_pm_debugfs_create(struct hif_pci_softc *sc)

@@ -60,3 +60,37 @@ qdf_dev_release_mem(qdf_device_t qdfdev, struct qdf_devm *mrptr)
 }
 
 qdf_export_symbol(qdf_dev_release_mem);
+
+QDF_STATUS
+qdf_dev_modify_irq_status(uint32_t irnum, unsigned long cmask,
+			  unsigned long smask)
+{
+	if (irnum <= 0)
+		return QDF_STATUS_E_INVAL;
+
+	irq_modify_status(irnum, cmask, smask);
+
+	return QDF_STATUS_SUCCESS;
+}
+
+qdf_export_symbol(qdf_dev_modify_irq_status);
+
+QDF_STATUS
+qdf_dev_set_irq_affinity(uint32_t irnum, struct qdf_cpu_mask *cpmask)
+{
+	int ret;
+
+	if (irnum <= 0)
+		return QDF_STATUS_E_INVAL;
+
+	ret = irq_set_affinity_hint(irnum, (struct cpumask *)cpmask);
+
+	return qdf_status_from_os_return(ret);
+}
+
+qdf_export_symbol(qdf_dev_set_irq_affinity);
+
+void qdf_device_remove_file(struct device *dev, struct device_attribute *attr)
+{
+	device_remove_file(dev,attr);
+}

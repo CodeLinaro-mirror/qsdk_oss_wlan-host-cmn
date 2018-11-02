@@ -56,4 +56,41 @@ qdf_dev_alloc_mem(qdf_device_t qdfdev, struct qdf_devm **mrptr,
  */
 QDF_STATUS
 qdf_dev_release_mem(qdf_device_t qdfdev, struct qdf_devm *mrptr);
+
+/**
+ * qdf_dev_modify_irq() - modify irq
+ * @irnum: irq number
+ * @cmask: Bitmap to be cleared for the property mask
+ * @smask: Bitmap to be set for the property mask
+ *
+ * This function will acquire memory to be associated with a device
+ *
+ * Return: QDF_STATUS_SUCCESS on success
+ */
+QDF_STATUS
+qdf_dev_modify_irq_status(uint32_t irnum, unsigned long cmask,
+			  unsigned long smask);
+
+/**
+ * qdf_dev_set_irq_affinity() - set irq affinity
+ * @irnum: irq number
+ * @cpmask: cpu affinity bitmap
+ *
+ * This function will set the affinity level for an irq
+ *
+ * Return: QDF_STATUS_SUCCESS on success
+ */
+QDF_STATUS
+qdf_dev_set_irq_affinity(uint32_t irnum, struct qdf_cpu_mask *cpmask);
+
+/**
+ * qdf_device_remove_file() - Wrapper for device_remove_file()
+ * @dev: device
+ * @attr: device attribute descriptor
+ *
+ * This function is a Wrapper for device_remove_file() function.
+ *
+ * Return: void
+ */
+void qdf_device_remove_file(struct device *dev, struct device_attribute *attr);
 #endif

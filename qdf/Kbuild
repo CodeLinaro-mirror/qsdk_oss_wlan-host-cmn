@@ -73,6 +73,10 @@ ifeq ($(BUILD_ADF_MIPS_PERF_PROFILING),1)
 endif
 endif
 
+ifeq ($(WLAN_DEBUGFS),1)
+qdf-objs += linux/src/qdf_debugfs.o
+endif
+
 #    os/linux/adf_os_pci_pvt.o    \
 #    net/linux/adf_net_ioctl.o    \
 #    net/linux/adf_net_pseudo.o   \

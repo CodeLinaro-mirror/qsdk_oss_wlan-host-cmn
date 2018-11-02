@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2013-2017 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2013-2018 The Linux Foundation. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software for
  * any purpose with or without fee is hereby granted, provided that the
@@ -32,7 +32,7 @@
 #include "if_pci.h"
 #include "ahb_api.h"
 #include "pci_api.h"
-
+#include "qal_vbus_dev.h"
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(4, 1, 0)
 #define IRQF_DISABLED 0x00000020
 #endif
@@ -255,10 +255,12 @@ void hif_ahb_disable_bus(struct hif_softc *scn)
 	struct platform_device *pdev = (struct platform_device *)sc->pdev;
 	struct resource *memres = NULL;
 	int mem_pa_size = 0;
-
+	struct qdf_vbus_resource *vmres = NULL;
 	/*Disable WIFI clock input*/
 	if (sc->mem) {
-		memres = platform_get_resource(pdev, IORESOURCE_MEM, 0);
+		qal_vbus_get_resource((struct qdf_pfm_hndl *)pdev, &vmres,IORESOURCE_MEM, 0);
+
+		memres = (struct resource *)vmres;
 		if (!memres) {
 			HIF_INFO("%s: Failed to get IORESOURCE_MEM\n",
 								__func__);
@@ -307,6 +309,7 @@ QDF_STATUS hif_ahb_enable_bus(struct hif_softc *ol_sc,
 	void __iomem *mem = NULL;
 	uint32_t revision_id = 0;
 	struct hif_pci_softc *sc = HIF_GET_PCI_SOFTC(ol_sc);
+	struct qdf_vbus_resource *vmres = NULL;
 
 	sc->pdev = (struct pci_dev *)pdev;
 	sc->dev = &pdev->dev;
@@ -319,8 +322,9 @@ QDF_STATUS hif_ahb_enable_bus(struct hif_softc *ol_sc,
 			__func__, ret, (int)id->driver_data, revision_id);
 		return QDF_STATUS_E_FAILURE;
 	}
-
-	memres = platform_get_resource(pdev, IORESOURCE_MEM, 0);
+	qal_vbus_get_resource((struct qdf_pfm_hndl *)pdev, &vmres,
+				IORESOURCE_MEM, 0);
+	memres = (struct resource *)vmres;
 	if (!memres) {
 		HIF_INFO("%s: Failed to get IORESOURCE_MEM\n", __func__);
 		return -EIO;
