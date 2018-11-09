@@ -168,6 +168,25 @@ QDF_STATUS wmi_unified_peer_flush_tids_send(void *wmi_hdl,
 }
 
 /**
+ * wmi_unified_peer_cfr_capture_send() - send cfr params to fw
+ * @wmi: wmi handle
+ * @param: pointer to hold per cfr config parameter
+ *
+ * Return: QDF_STATUS_SUCCESS on success and QDF_STATUS_E_FAILURE for failure
+ */
+QDF_STATUS wmi_unified_peer_cfr_capture_send(void *wmi_hdl,
+					struct peer_cfr_params *param)
+{
+	wmi_unified_t wmi_handle = (wmi_unified_t) wmi_hdl;
+
+	if (wmi_handle->ops->send_peer_cfr_capture_cmd)
+	    return wmi_handle->ops->send_peer_cfr_capture_cmd(wmi_handle,
+					param);
+
+	return QDF_STATUS_E_FAILURE;
+}
+
+/**
  * wmi_unified_peer_delete_send() - send PEER delete command to fw
  * @wmi: wmi handle
  * @peer_addr: peer mac addr

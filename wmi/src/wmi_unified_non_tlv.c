@@ -462,6 +462,37 @@ QDF_STATUS send_vdev_install_key_cmd_non_tlv(wmi_unified_t wmi_handle,
 }
 
 /**
+ * send_peer_cfr_capture_cmd_non_tlv() - configure cfr params in fw
+ * @wmi_handle: wmi handle
+ * @param: pointer to hold peer cfr config parameter
+ *
+ * Return: 0 for success or error code
+ */
+QDF_STATUS send_peer_cfr_capture_cmd_non_tlv(wmi_unified_t wmi_handle,
+					    struct peer_cfr_params *param)
+{
+	wmi_peer_cfr_capture_cmd *cmd;
+	wmi_buf_t buf;
+	int len = sizeof(wmi_peer_cfr_capture_cmd);
+
+	buf = wmi_buf_alloc(wmi_handle, len);
+	if (!buf) {
+	    qdf_print("%s:wmi_buf_alloc failed\n", __func__);
+	    return QDF_STATUS_E_NOMEM;
+	}
+	cmd = (wmi_peer_cfr_capture_cmd *)wmi_buf_data(buf);
+	WMI_CHAR_ARRAY_TO_MAC_ADDR(param->macaddr, &cmd->mac_addr);
+	cmd->request = param->request;
+	cmd->vdev_id = param->vdev_id;
+	cmd->periodicity = param->periodicity;
+	cmd->bandwidth = param->bandwidth;
+	cmd->capture_method = param->capture_method;
+
+	return wmi_unified_cmd_send(wmi_handle, buf, len,
+			WMI_PEER_CFR_CAPTURE_CMDID);
+}
+
+/**
  * send_peer_flush_tids_cmd_non_tlv() - flush peer tids packets in fw
  * @wmi_handle: wmi handle
  * @peer_addr: peer mac address
@@ -7764,6 +7795,7 @@ struct wmi_ops non_tlv_ops =  {
 	.send_vdev_delete_cmd = send_vdev_delete_cmd_non_tlv,
 	.send_vdev_down_cmd = send_vdev_down_cmd_non_tlv,
 	.send_peer_flush_tids_cmd = send_peer_flush_tids_cmd_non_tlv,
+	.send_peer_cfr_capture_cmd = send_peer_cfr_capture_cmd_non_tlv,
 	.send_peer_param_cmd = send_peer_param_cmd_non_tlv,
 	.send_vdev_up_cmd = send_vdev_up_cmd_non_tlv,
 	.send_peer_create_cmd = send_peer_create_cmd_non_tlv,
@@ -8448,6 +8480,8 @@ static void populate_pdev_param_non_tlv(uint32_t *pdev_param)
 	pdev_param[wmi_pdev_param_rx_chain_mask_5g] = WMI_UNAVAILABLE_PARAM;
 	pdev_param[wmi_pdev_param_tx_chain_mask_cck] = WMI_UNAVAILABLE_PARAM;
 	pdev_param[wmi_pdev_param_tx_chain_mask_1ss] = WMI_UNAVAILABLE_PARAM;
+	pdev_param[wmi_pdev_param_per_peer_prd_cfr_enable] =
+		WMI_PDEV_PARAM_PER_PEER_PERIODIC_CFR_ENABLE;
 }
 
 /**
