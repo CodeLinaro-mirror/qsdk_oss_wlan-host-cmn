@@ -5256,6 +5256,7 @@ typedef enum {
 	wmi_service_check_cal_version,
 	wmi_service_btcoex_duty_cycle,
 	wmi_service_4_wire_coex_support,
+	wmi_service_cfr_capture_support,
 
 	wmi_services_max,
 } wmi_conv_service_ids;
