@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2013-2018 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2013-2019 The Linux Foundation. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software for
  * any purpose with or without fee is hereby granted, provided that the
@@ -151,7 +151,7 @@ int hif_ahb_configure_legacy_irq(struct hif_pci_softc *sc)
 
 	/* do not support MSI or MSI IRQ failed */
 	tasklet_init(&sc->intr_tq, wlan_tasklet, (unsigned long)sc);
-	irq = platform_get_irq_byname(pdev, "legacy");
+	qal_vbus_get_irq((struct qdf_pfm_hndl *)pdev, "legacy", &irq);
 	if (irq < 0) {
 		dev_err(&pdev->dev, "Unable to get irq\n");
 		ret = -1;
@@ -258,8 +258,8 @@ void hif_ahb_disable_bus(struct hif_softc *scn)
 	struct qdf_vbus_resource *vmres = NULL;
 	/*Disable WIFI clock input*/
 	if (sc->mem) {
-		qal_vbus_get_resource((struct qdf_pfm_hndl *)pdev, &vmres,IORESOURCE_MEM, 0);
-
+		qal_vbus_get_resource((struct qdf_pfm_hndl *)pdev,
+					&vmres,IORESOURCE_MEM, 0);
 		memres = (struct resource *)vmres;
 		if (!memres) {
 			HIF_INFO("%s: Failed to get IORESOURCE_MEM\n",

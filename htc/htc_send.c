@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2013-2016 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2013-2016, 2019 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -55,8 +55,18 @@ static unsigned ep_debug_mask =
 
 /* HTC Control Path Credit History */
 uint32_t g_htc_credit_history_idx = 0;
-HTC_CREDIT_HISTORY htc_credit_history_buffer[HTC_CREDIT_HISTORY_MAX];
+HTC_CREDIT_HISTORY *htc_credit_history_buffer=NULL;
 
+void alloc_htc_credit_history_buf(void)
+{
+	htc_credit_history_buffer =  qdf_mem_malloc(
+		HTC_CREDIT_HISTORY_MAX*sizeof(HTC_CREDIT_HISTORY));
+}
+
+void dealloc_htc_credit_history_buf(void)
+{
+	qdf_mem_free(htc_credit_history_buffer);
+}
 /**
  * htc_credit_record() - records tx que state & credit transactions
  * @type:		type of echange can be HTC_REQUEST_CREDIT

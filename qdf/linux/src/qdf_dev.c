@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2019 The Linux Foundation. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software for
  * any purpose with or without fee is hereby granted, provided that the
@@ -28,12 +28,12 @@
 #include <linux/irq.h>
 
 QDF_STATUS
-qdf_dev_alloc_mem(struct qdf_dev *qdfdev, void **mrptr, uint32_t reqsize, uint32_t mask)
+qdf_dev_alloc_mem(struct device *qdfdev, void **mrptr, uint32_t reqsize, uint32_t mask)
 {
 	if (!qdfdev)
 		return QDF_STATUS_E_INVAL;
 
-	*mrptr = devm_kzalloc((struct device *)qdfdev, reqsize, mask);
+	*mrptr = devm_kzalloc(qdfdev, reqsize, mask);
 	return QDF_STATUS_SUCCESS;
 }
 
@@ -51,35 +51,6 @@ qdf_dev_release_mem(struct qdf_dev *qdfdev, void *mrptr)
 }
 
 qdf_export_symbol(qdf_dev_release_mem);
-
-QDF_STATUS
-qdf_dev_modify_irq_status(uint32_t irnum, unsigned long cmask,
-			  unsigned long smask)
-{
-	if (irnum <= 0)
-		return QDF_STATUS_E_INVAL;
-
-	irq_modify_status(irnum, cmask, smask);
-
-	return QDF_STATUS_SUCCESS;
-}
-
-qdf_export_symbol(qdf_dev_modify_irq_status);
-
-QDF_STATUS
-qdf_dev_set_irq_affinity(uint32_t irnum, struct qdf_cpu_mask *cpmask)
-{
-	int ret;
-
-	if (irnum <= 0)
-		return QDF_STATUS_E_INVAL;
-
-	ret = irq_set_affinity_hint(irnum, (struct cpumask *)cpmask);
-
-	return qdf_status_from_os_return(ret);
-}
-
-qdf_export_symbol(qdf_dev_set_irq_affinity);
 
 void qdf_device_remove_file(struct device *dev, struct device_attribute *attr)
 {

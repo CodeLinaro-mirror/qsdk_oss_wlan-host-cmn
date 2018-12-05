@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2019 The Linux Foundation. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software for
  * any purpose with or without fee is hereby granted, provided that the
@@ -25,11 +25,12 @@
 #include <i_qdf_debugfs.h>
 
 /* entry for root debugfs directory*/
-
+#if defined(CONFIG_KGDB)
 extern void qdf_kgdb_breakpoint()
 {
 	kgdb_breakpoint();
 }
+#endif
 
 #if WLAN_DEBUGFS
 

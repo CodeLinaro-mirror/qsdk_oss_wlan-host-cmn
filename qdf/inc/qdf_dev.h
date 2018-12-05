@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2018 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2019 The Linux Foundation. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software for
  * any purpose with or without fee is hereby granted, provided that the
@@ -42,7 +42,7 @@ struct qdf_dev;
  * Return: QDF_STATUS_SUCCESS on success
  */
 QDF_STATUS
-qdf_dev_alloc_mem(struct qdf_dev *qdfdev, void **mrptr, uint32_t reqsize, uint32_t mask);
+qdf_dev_alloc_mem(struct device *qdfdev, void **mrptr, uint32_t reqsize, uint32_t mask);
 
 /**
  * qdf_dev_release_mem() - release memory
