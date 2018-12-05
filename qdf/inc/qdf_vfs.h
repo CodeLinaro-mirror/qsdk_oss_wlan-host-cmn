@@ -41,8 +41,8 @@ struct qdf_dev_obj;
  * Return: QDF_STATUS_SUCCESS on success
  */
 QDF_STATUS
-qdf_vfs_set_file_attributes(struct qdf_dev_obj *devobj,
-			    struct qdf_vfs_attr *attr);
+qdf_vfs_set_file_attributes(struct kobject *devobj,
+			    struct attribute_group *attr);
 
 /**
  * qdf_vfs_clear_file_attributes() - clear file attributes
@@ -54,8 +54,8 @@ qdf_vfs_set_file_attributes(struct qdf_dev_obj *devobj,
  * Return: QDF_STATUS_SUCCESS on success
  */
 QDF_STATUS
-qdf_vfs_clear_file_attributes(struct qdf_dev_obj *devobj,
-			      struct qdf_vfs_attr *attr);
+qdf_vfs_clear_file_attributes(struct kobject *devobj,
+			      struct attribute_group *attr);
 
 /**
  * qdf_vfs_create_binfile() - create binfile
@@ -67,8 +67,8 @@ qdf_vfs_clear_file_attributes(struct qdf_dev_obj *devobj,
  * Return: QDF_STATUS_SUCCESS on success
  */
 QDF_STATUS
-qdf_vfs_create_binfile(struct qdf_dev_obj *devobj,
-		       struct qdf_vf_bin_attr *attr);
+qdf_create_dev_file(struct kobject *devobj,
+		       struct bin_attribute *attr);
 
 /**
  * qdf_vfs_delete_binfile() - delete binfile
@@ -80,6 +80,6 @@ qdf_vfs_create_binfile(struct qdf_dev_obj *devobj,
  * Return: QDF_STATUS_SUCCESS on success
  */
 QDF_STATUS
-qdf_vfs_delete_binfile(struct qdf_dev_obj *devobj,
-		       struct qdf_vf_bin_attr *attr);
+qdf_vfs_delete_binfile(struct kobject *devobj,
+		       struct bin_attribute *attr);
 #endif

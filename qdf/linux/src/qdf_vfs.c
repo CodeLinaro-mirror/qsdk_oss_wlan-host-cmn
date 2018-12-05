@@ -28,16 +28,15 @@
 #include <linux/kobject.h>
 
 QDF_STATUS
-qdf_vfs_set_file_attributes(struct qdf_dev_obj *devobj,
-			    struct qdf_vfs_attr *attr)
+qdf_vfs_set_file_attributes(struct kobject *devobj,
+			    struct attribute_group *attr)
 {
 	int ret;
 
 	if (!devobj || !attr)
 		return QDF_STATUS_E_INVAL;
 
-	ret = sysfs_create_group((struct kobject *)devobj,
-				 (struct attribute_group *)attr);
+	ret = sysfs_create_group(devobj, attr);
 
 	return qdf_status_from_os_return(ret);
 }
@@ -45,14 +44,14 @@ qdf_vfs_set_file_attributes(struct qdf_dev_obj *devobj,
 qdf_export_symbol(qdf_vfs_set_file_attributes);
 
 QDF_STATUS
-qdf_vfs_clear_file_attributes(struct qdf_dev_obj *devobj,
-			      struct qdf_vfs_attr *attr)
+qdf_vfs_clear_file_attributes(struct kobject *devobj,
+			      struct attribute_group *attr)
 {
 	if (!devobj || !attr)
 		return QDF_STATUS_E_INVAL;
 
-	sysfs_remove_group((struct kobject *)devobj,
-			   (struct attribute_group *)attr);
+	sysfs_remove_group(devobj,
+			   attr);
 
 	return QDF_STATUS_SUCCESS;
 }
@@ -60,29 +59,29 @@ qdf_vfs_clear_file_attributes(struct qdf_dev_obj *devobj,
 qdf_export_symbol(qdf_vfs_clear_file_attributes);
 
 QDF_STATUS
-qdf_vfs_create_binfile(struct qdf_dev_obj *devobj, struct qdf_vf_bin_attr *attr)
+qdf_create_dev_file(struct kobject *devobj, struct bin_attribute *attr)
 {
 	int ret;
 
 	if (!devobj || !attr)
 		return QDF_STATUS_E_INVAL;
 
-	ret = sysfs_create_bin_file((struct kobject *)devobj,
-				    (struct bin_attribute *)attr);
+	ret = sysfs_create_bin_file(devobj,
+				    attr);
 
 	return qdf_status_from_os_return(ret);
 }
 
-qdf_export_symbol(qdf_vfs_create_binfile);
+qdf_export_symbol(qdf_create_dev_file);
 
 QDF_STATUS
-qdf_vfs_delete_binfile(struct qdf_dev_obj *devobj, struct qdf_vf_bin_attr *attr)
+qdf_vfs_delete_binfile(struct kobject *devobj, struct bin_attribute *attr)
 {
 	if (!devobj || !attr)
 		return QDF_STATUS_E_INVAL;
 
-	sysfs_remove_bin_file((struct kobject *)devobj,
-			      (struct bin_attribute *)attr);
+	sysfs_remove_bin_file(devobj,
+			      attr);
 
 	return QDF_STATUS_SUCCESS;
 }

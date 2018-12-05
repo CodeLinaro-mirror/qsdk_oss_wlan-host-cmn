@@ -28,33 +28,24 @@
 #include <linux/irq.h>
 
 QDF_STATUS
-qdf_dev_alloc_mem(qdf_device_t qdfdev, struct qdf_devm **mrptr,
-		  uint32_t reqsize, uint32_t mask)
+qdf_dev_alloc_mem(struct qdf_dev *qdfdev, void **mrptr, uint32_t reqsize, uint32_t mask)
 {
-	struct qdf_devm *mptr;
-
 	if (!qdfdev)
 		return QDF_STATUS_E_INVAL;
 
-	mptr = devm_kzalloc(qdfdev->dev, reqsize, mask);
-
-	if (!mrptr)
-		return QDF_STATUS_E_NOMEM;
-
-	*mrptr = mptr;
-
+	*mrptr = devm_kzalloc((struct device *)qdfdev, reqsize, mask);
 	return QDF_STATUS_SUCCESS;
 }
 
 qdf_export_symbol(qdf_dev_alloc_mem);
 
 QDF_STATUS
-qdf_dev_release_mem(qdf_device_t qdfdev, struct qdf_devm *mrptr)
+qdf_dev_release_mem(struct qdf_dev *qdfdev, void *mrptr)
 {
 	if (!mrptr)
 		return QDF_STATUS_E_INVAL;
 
-	devm_kfree(qdfdev->dev, mrptr);
+	devm_kfree((struct device *)qdfdev, mrptr);
 
 	return QDF_STATUS_SUCCESS;
 }
