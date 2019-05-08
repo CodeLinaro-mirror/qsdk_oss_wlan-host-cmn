@@ -75,11 +75,9 @@ typedef struct timer_list os_timer_t;
 		spin_unlock_bh(x); \
 	} while (0)
 #define spin_trylock(x) spin_trylock_bh(x)
-#define OS_SUPPORT_ASYNC_Q 1    /* support for handling asyn function calls */
-
-#else
-#define OS_SUPPORT_ASYNC_Q 0
 #endif /* ifdef CONFIG_SMP */
+
+#define OS_SUPPORT_ASYNC_Q 1    /* support for handling asyn function calls */
 
 /**
  * struct os_mest_t - maintain attributes of message
