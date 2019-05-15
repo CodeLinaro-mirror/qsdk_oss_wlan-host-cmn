@@ -2311,6 +2311,10 @@ int hif_configure_msi(struct hif_pci_softc *sc)
 {
 	int ret = 0;
 	int num_msi_desired;
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 16, 0))
+	/*Presently minimum number of msi Required is set to 1.*/
+        int num_min_msi_required=1;
+#endif
 	int rv = -1;
 
 	HIF_TRACE("%s: E", __func__);
@@ -2323,7 +2327,7 @@ int hif_configure_msi(struct hif_pci_softc *sc)
 
 	if (num_msi_desired > 1) {
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 16, 0))
-		rv = pci_enable_msi_range(sc->pdev, num_msi_desired,
+		rv = pci_enable_msi_range(sc->pdev, num_min_msi_required,
 						num_msi_desired);
 #else
 		rv = pci_enable_msi_block(sc->pdev, num_msi_desired);
@@ -2341,9 +2345,10 @@ int hif_configure_msi(struct hif_pci_softc *sc)
 	 */
 	 /*Multiple msi*/
 #if (LINUX_VERSION_CODE >= KERNEL_VERSION(3, 16, 0))
-	if (rv > 1) {
+        /* Use legacy interrupts if num_msi_desired couldn't be fully allocated */
+	if (rv > 1 && rv == num_msi_desired) {
 #else
-	if ((rv > 1) || ((num_msi_desired > 1) && (rv == 0))) {
+	if (((rv > 1) && (rv == num_msi_desired)) || ((num_msi_desired > 1) && (rv == 0))) {
 #endif
 		int i;
 
@@ -2382,7 +2387,9 @@ int hif_configure_msi(struct hif_pci_softc *sc)
 #endif
 		HIF_TRACE("%s: use single msi", __func__);
 
+#if (LINUX_VERSION_CODE < KERNEL_VERSION(3, 16, 0))
 		ret = pci_enable_msi(sc->pdev);
+#endif
 		if (ret < 0) {
 			HIF_ERROR("%s: single MSI allocation failed",
 				  __func__);
@@ -2402,6 +2409,7 @@ int hif_configure_msi(struct hif_pci_softc *sc)
 		}
 	} else {
 		sc->num_msi_intrs = 0;
+		pci_disable_msi(sc->pdev);
 		ret = -EIO;
 		HIF_ERROR("%s: do not support MSI, rv = %d", __func__, rv);
 	}
