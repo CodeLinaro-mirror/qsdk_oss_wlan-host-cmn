@@ -321,6 +321,9 @@ QDF_STATUS hif_diag_read_access(struct hif_opaque_softc *hif_ctx,
 {
 	struct hif_softc *scn = HIF_GET_SOFTC(hif_ctx);
 
+	if (!address)
+		return QDF_STATUS_E_INVAL;
+
 	if (address >= DRAM_BASE_ADDRESS) {
 		/* Assume range doesn't cross this boundary */
 		return hif_diag_read_mem(hif_ctx, address, (uint8_t *) data,
