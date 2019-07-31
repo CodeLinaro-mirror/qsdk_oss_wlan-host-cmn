@@ -189,6 +189,21 @@ QDF_STATUS wmi_unified_peer_delete_send(void *wmi_hdl,
 	return QDF_STATUS_E_FAILURE;
 }
 
+QDF_STATUS wmi_unified_peer_ft_roam_send(void *wmi_hdl,
+					 uint8_t peer_addr[QDF_MAC_ADDR_SIZE],
+					 uint8_t vdev_id)
+{
+	wmi_unified_t wmi_handle = (wmi_unified_t)wmi_hdl;
+
+	if (wmi_handle->ops->send_peer_ft_roam_cmd)
+		return wmi_handle->ops->send_peer_ft_roam_cmd(wmi_handle,
+					peer_addr, vdev_id);
+
+	return QDF_STATUS_E_FAILURE;
+}
+
+qdf_export_symbol(wmi_unified_peer_ft_roam_send);
+
 /**
  * wmi_set_peer_param() - set peer parameter in fw
  * @wmi_ctx: wmi handle
