@@ -538,6 +538,7 @@ typedef enum _ol_ath_param_t {
     OL_ATH_PARAM_CHAN_NON_WIFI = 382,
 #endif
 	OL_ATH_PARAM_PERIODIC_CFR_CAPTURE = 386,
+	OL_ATH_PARAM_ACS_PRECAC_SUPPORT = 387,
 } ol_ath_param_t;
 
 /*
