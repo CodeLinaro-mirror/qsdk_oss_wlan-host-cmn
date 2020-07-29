@@ -539,6 +539,9 @@ typedef enum _ol_ath_param_t {
 #endif
 	OL_ATH_PARAM_PERIODIC_CFR_CAPTURE = 386,
 	OL_ATH_PARAM_ACS_PRECAC_SUPPORT = 387,
+#if ATH_SUPPORT_DFS
+	OL_ATH_PARAM_SCAN_OVER_CAC = 388,
+#endif
 } ol_ath_param_t;
 
 /*
