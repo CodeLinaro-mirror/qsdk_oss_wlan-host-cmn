@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2016 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2014-2016, 2020 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -303,6 +303,20 @@ static inline uint32_t qdf_disable_work(qdf_handle_t hdl, qdf_work_t *work)
 static inline void qdf_destroy_work(qdf_handle_t hdl, qdf_work_t *work)
 {
 	__qdf_disable_work(hdl, work);
+}
+
+/**
+ * qdf_add_hwgenerator_randomness - Provide entropy argument for random bits.
+ * @buffer  : Buffer used for entropy
+ * @count   : Size of buffer count
+ * @entropy : Entropy for used for passing number of bits not bytes here.
+ * Return   : QDF_STATUS_SUCCESS for success and QDF_STATUS_E_FAILURE otherwise.
+ */
+static inline QDF_STATUS qdf_add_hwgenerator_randomness(const char *buffer,
+                                                        qdf_size_t count,
+                                                        qdf_size_t entropy)
+{
+	return __qdf_add_hwgenerator_randomness(buffer, count, entropy);
 }
 
 #endif /*_QDF_DEFER_H*/

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2016 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2014-2016, 2020 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -36,6 +36,8 @@
 #include <linux/version.h>
 #include <linux/workqueue.h>
 #include <linux/interrupt.h>
+#include <linux/random.h>
+#include <linux/hw_random.h>
 #include <qdf_types.h>
 #include <qdf_status.h>
 #include <qdf_trace.h>
@@ -177,7 +179,7 @@ static inline QDF_STATUS __qdf_sched_delayed_work(qdf_handle_t hdl,
  * @work: pointer to work
  * Return: true if work was pending, false otherwise
  */
-static inline bool __qdf_cancel_work(qdf_handle_t hdl,
+noinline static bool __qdf_cancel_work(qdf_handle_t hdl,
 					   __qdf_work_t *work)
 {
 	return cancel_work_sync(work);
@@ -201,7 +203,7 @@ static inline bool __qdf_cancel_delayed_work(qdf_handle_t hdl,
  * @work: pointer to work
  * Return: none
  */
-static inline uint32_t __qdf_flush_work(qdf_handle_t hdl, __qdf_work_t *work)
+noinline static uint32_t __qdf_flush_work(qdf_handle_t hdl, __qdf_work_t *work)
 {
 	flush_work(work);
 	return QDF_STATUS_SUCCESS;
@@ -271,7 +273,7 @@ static inline QDF_STATUS __qdf_sched_delayed_work(qdf_handle_t hdl,
 	return QDF_STATUS_SUCCESS;
 }
 
-static inline bool __qdf_cancel_work(qdf_handle_t hdl,
+noinline static bool __qdf_cancel_work(qdf_handle_t hdl,
 					   __qdf_work_t *work)
 {
 	return cancel_work_sync(&work->work);
@@ -283,7 +285,7 @@ static inline bool __qdf_cancel_delayed_work(qdf_handle_t hdl,
 	return cancel_delayed_work_sync(&work->dwork);
 }
 
-static inline uint32_t __qdf_flush_work(qdf_handle_t hdl, __qdf_work_t *work)
+noinline static uint32_t __qdf_flush_work(qdf_handle_t hdl, __qdf_work_t *work)
 {
 	flush_work(&work->work);
 	return QDF_STATUS_SUCCESS;
@@ -326,7 +328,7 @@ static inline void __qdf_flush_workqueue(qdf_handle_t hdl,
  * @wqueue: pointer to workqueue
  * Return: none
  */
-static inline void __qdf_destroy_workqueue(qdf_handle_t hdl,
+noinline static void __qdf_destroy_workqueue(qdf_handle_t hdl,
 	 __qdf_workqueue_t *wqueue)
 {
 	destroy_workqueue(wqueue);
@@ -371,7 +373,7 @@ __qdf_sched_bh(qdf_handle_t hdl, struct tasklet_struct *bh)
  * @work: pointer to work
  * Return: unsigned int
  */
-static inline QDF_STATUS
+noinline static QDF_STATUS
 __qdf_disable_work(qdf_handle_t hdl, __qdf_work_t *work)
 {
 	if (cancel_work_sync(&work->work))
@@ -392,5 +394,42 @@ __qdf_disable_bh(qdf_handle_t hdl, struct tasklet_struct *bh)
 	tasklet_kill(bh);
 	return QDF_STATUS_SUCCESS;
 }
+
+#if LINUX_VERSION_CODE <= KERNEL_VERSION(3, 3, 8)
+/**
+ * __qdf_add_hwgenerator_randomness - Provide entropy argument for random bits.
+ * @buffer  : Buffer used for entropy
+ * @count   : Size of buffer count
+ * @entropy : Entropy for used for passing number of bits not bytes here.
+ * Return: return QDF_STATUS_SUCCESS if success or QDF_STATUS_E_FAILURE if failure.
+ */
+noinline static QDF_STATUS __qdf_add_hwgenerator_randomness(const char *buffer,
+                                                            qdf_size_t count,
+                                                            qdf_size_t entropy)
+{
+        if (!buffer || count == 0)
+                return QDF_STATUS_E_FAILURE;
+
+        add_hwgenerator_randomness(buffer, count, entropy);
+        return QDF_STATUS_SUCCESS;
+}
+#else
+/**
+ * __qdf_add_hwgenerator_randomness - Provide entropy argument for random bits.
+ * @buffer  : Buffer used for entropy
+ * @count   : Size of buffer count
+ * @entropy : Entropy for used for passing number of bits not bytes here.
+ * Return: return QDF_STATUS_SUCCESS if success or QDF_STATUS_E_FAILURE if failure.
+ */
+noinline static QDF_STATUS __qdf_add_hwgenerator_randomness(const char *buffer,
+                                                            qdf_size_t count,
+                                                            qdf_size_t entropy)
+{
+        if (!buffer || count == 0)
+                return QDF_STATUS_E_FAILURE;
+
+        return QDF_STATUS_SUCCESS;
+}
+#endif
 
 #endif /*_I_QDF_DEFER_H*/

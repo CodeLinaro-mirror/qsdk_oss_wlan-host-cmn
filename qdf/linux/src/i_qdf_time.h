@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2016 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2014-2016, 2020 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -73,7 +73,7 @@ static inline ktime_t __qdf_ktime_add(ktime_t ktime1, ktime_t ktime2)
  *
  * Return: current time as ktime object
  */
-static inline ktime_t __qdf_ktime_get(void)
+noinline static ktime_t __qdf_ktime_get(void)
 {
 	return ktime_get();
 }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2016 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2014-2016, 2020 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -44,6 +44,7 @@
 #include <linux/slab.h>
 #include <linux/hardirq.h>
 #include <linux/vmalloc.h>
+#include <linux/of.h>
 #include <linux/pci.h> /* pci_alloc_consistent */
 #if CONFIG_MCL
 #include <cds_queue.h>
@@ -126,6 +127,29 @@ static inline uint32_t __qdf_str_lcopy(char *dest, const char *src,
 				    uint32_t bytes)
 {
 	return strlcpy(dest, src, bytes);
+}
+
+/**
+ * __qdf_of_property_read_u32_array() - Find and read an array of 32 bit integers
+ * from a property.
+ * @np :  device node from which the property value is to be read.
+ * @propname: name of the property to be searched.
+ * @out_values: pointer to return value, modified only if return value is 0
+ * @sz: Size value.
+ * Return: 0 for success, -1 otherwise.
+ */
+noinline static int32_t __qdf_of_property_read_u32_array(const struct device_node *pdevnode,
+                                                  char *prop_name,
+                                                  uint32_t *poutval,
+                                                  qdf_size_t sizeval)
+{
+        int32_t ret = -1;
+        if (!prop_name || !poutval)
+              return ret;
+        if (of_property_read_u32_array(pdevnode, prop_name, poutval, sizeval))
+              return ret;
+
+        return 0;
 }
 
 /**

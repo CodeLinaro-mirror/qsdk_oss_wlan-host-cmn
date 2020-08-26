@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2016 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2014-2016, 2020 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -177,6 +177,23 @@ static inline int32_t qdf_str_cmp(const char *str1, const char *str2)
 static inline uint32_t qdf_str_lcopy(char *dest, const char *src, uint32_t bytes)
 {
 	return __qdf_str_lcopy(dest, src, bytes);
+}
+
+/**
+ * qdf_of_property_read_u32_array - Find and read an array of 32 bit integers
+ * from a property.
+ * @np :  device node from which the property value is to be read.
+ * @propname: name of the property to be searched.
+ * @out_values: pointer to return value, modified only if return value is 0
+ * @sz: Size value.
+ * Return: 0 for success, -1 otherwise.
+ */
+static inline int32_t qdf_of_property_read_u32_array(const struct device_node *np,
+                                                     char *propname,
+                                                     uint32_t *out_values,
+                                                     qdf_size_t sz)
+{
+        return __qdf_of_property_read_u32_array(np, propname, out_values, sz);
 }
 
 /**
