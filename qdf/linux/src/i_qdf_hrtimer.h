@@ -77,7 +77,7 @@ void __qdf_hrtimer_start(__qdf_hrtimer_data_t *timer, ktime_t interval,
  *
  * Return: void
  */
-noinline static
+static inline
 void __qdf_hrtimer_cancel(__qdf_hrtimer_data_t *timer)
 {
 	if (timer->ctx == QDF_CONTEXT_HARDWARE)
@@ -97,7 +97,7 @@ void __qdf_hrtimer_cancel(__qdf_hrtimer_data_t *timer)
  *
  * Return: void
  */
-noinline static void  __qdf_hrtimer_init(__qdf_hrtimer_data_t *timer,
+static inline void  __qdf_hrtimer_init(__qdf_hrtimer_data_t *timer,
 				       void *cback,
 				       enum qdf_clock_id clock,
 				       enum qdf_hrtimer_mode mode,
@@ -124,7 +124,7 @@ noinline static void  __qdf_hrtimer_init(__qdf_hrtimer_data_t *timer,
  *
  * Return: void
  */
-noinline static
+static inline
 void __qdf_hrtimer_kill(__qdf_hrtimer_data_t *timer)
 {
 	if (timer->ctx == QDF_CONTEXT_HARDWARE)
@@ -202,7 +202,7 @@ static inline bool __qdf_hrtimer_callback_running(__qdf_hrtimer_data_t *timer)
  * Return: false if timer is not active
  *         true if timer is active
  */
-noinline static bool __qdf_hrtimer_active(__qdf_hrtimer_data_t *timer)
+static inline bool __qdf_hrtimer_active(__qdf_hrtimer_data_t *timer)
 {
 	struct hrtimer *hrtimer = &timer->u.hrtimer;
 	struct tasklet_hrtimer *tasklet_hrtimer = &timer->u.tasklet_hrtimer;
@@ -242,9 +242,9 @@ static inline ktime_t __qdf_hrtimer_cb_get_time(__qdf_hrtimer_data_t *timer)
  *
  * Return:the number of overruns
  */
-noinline static uint64_t __qdf_hrtimer_forward(__qdf_hrtimer_data_t *timer,
-						ktime_t now,
-						ktime_t interval)
+static inline uint64_t __qdf_hrtimer_forward(__qdf_hrtimer_data_t *timer,
+					     ktime_t now,
+					     ktime_t interval)
 {
 	struct hrtimer *hrtimer = &timer->u.hrtimer;
 	struct tasklet_hrtimer *tasklet_hrtimer = &timer->u.tasklet_hrtimer;

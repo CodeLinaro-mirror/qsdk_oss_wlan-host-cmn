@@ -38,7 +38,6 @@
 #ifdef CONFIG_CNSS
 #include <net/cnss.h>
 #endif
-
 typedef ktime_t __qdf_ktime_t;
 
 typedef unsigned long __qdf_time_t;
@@ -73,7 +72,7 @@ static inline ktime_t __qdf_ktime_add(ktime_t ktime1, ktime_t ktime2)
  *
  * Return: current time as ktime object
  */
-noinline static ktime_t __qdf_ktime_get(void)
+static inline ktime_t __qdf_ktime_get(void)
 {
 	return ktime_get();
 }

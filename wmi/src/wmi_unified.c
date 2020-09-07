@@ -39,8 +39,7 @@
 #include "dbglog_host.h"
 #include "wmi_unified_priv.h"
 #include "wmi_unified_param.h"
-
-#include <linux/debugfs.h>
+#include "qdf_debugfs.h"
 #ifdef WMI_INTERFACE_EVENT_LOGGING
 static int wmi_index = 0;
 #endif
@@ -909,7 +908,7 @@ static void wmi_debugfs_create(wmi_unified_t wmi_handle,
 
 	for (i = 0; i < NUM_DEBUG_INFOS; ++i) {
 
-		wmi_debugfs_infos[i].de[id] = debugfs_create_file(
+		wmi_debugfs_infos[i].de[id] = qdf_debugfs_create_file(
 				wmi_debugfs_infos[i].name, 0644, par_entry,
 				wmi_handle, wmi_debugfs_infos[i].ops);
 
@@ -950,7 +949,7 @@ static void wmi_debugfs_remove(wmi_unified_t wmi_handle)
 	}
 
 	if (dentry)
-		debugfs_remove_recursive(dentry);
+		qdf_debugfs_remove_recursive(dentry);
 }
 
 /**
@@ -965,7 +964,7 @@ static QDF_STATUS wmi_debugfs_init(wmi_unified_t wmi_handle)
 {
 	if (wmi_index < MAX_WMI_INSTANCES)
 		wmi_handle->log_info.wmi_log_debugfs_dir =
-			debugfs_create_dir(debugfs_dir[wmi_index], NULL);
+			qdf_debugfs_create_dir(debugfs_dir[wmi_index], NULL);
 
 	if (wmi_handle->log_info.wmi_log_debugfs_dir == NULL) {
 		qdf_print("error while creating debugfs dir for %s\n",

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2016 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2014-2016, 2020 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -1729,5 +1729,29 @@ static inline uint16_t
 __qdf_nbuf_get_queue_mapping(struct sk_buff *skb)
 {
 	return skb->queue_mapping;
+}
+
+/**
+ * __qdf_net_timestamp() - get the time stamp of the skb
+ *@buf: sk buff
+ *
+ * Return: none
+ */
+
+static inline void __qdf_net_timestamp(struct sk_buff *skb)
+{
+        return __net_timestamp(skb);
+}
+
+/**
+ * __qdf_net_timedelta - get the time delta
+ *@t: current time
+ *
+ * Return: remaining time as ktime object
+ */
+
+static inline ktime_t __qdf_net_timedelta(ktime_t t)
+{
+        return net_timedelta(t);
 }
 #endif /*_I_QDF_NET_BUF_H */

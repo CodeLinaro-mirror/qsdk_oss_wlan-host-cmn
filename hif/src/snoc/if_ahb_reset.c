@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2013-2016 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2013-2016, 2020 The Linux Foundation. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software for
  * any purpose with or without fee is hereby granted, provided that the
@@ -31,15 +31,11 @@
 #include "ahb_api.h"
 #include "if_ahb.h"
 
-#include <linux/clk.h>
 #include <linux/of_address.h>
 #include <linux/platform_device.h>
 #include <linux/device.h>
 #include <linux/of.h>
-#if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 9, 0)
-#include <linux/reset.h>
-#endif
-
+#include <qdf_defer.h>
 
 extern int32_t ipq4019_20_targ_clk;
 
@@ -71,7 +67,7 @@ static int clk_enable_disable(struct device *dev, const char *str, int enable)
 	}
 	if (true == enable) {
 		/* Prepare and Enable clk */
-		ret = clk_prepare_enable(clk_t);
+		ret = qdf_clk_prepare_enable(clk_t);
 		if (ret) {
 			HIF_INFO("%s: err enabling clk %s , error:%d\n",
 					__func__, str, ret);
@@ -79,7 +75,7 @@ static int clk_enable_disable(struct device *dev, const char *str, int enable)
 		}
 	} else {
 		/* Disable and unprepare clk */
-		clk_disable_unprepare(clk_t);
+		qdf_clk_disable_unprepare(clk_t);
 	}
 	return 0;
 }
@@ -132,19 +128,19 @@ int hif_ahb_enable_radio(struct hif_pci_softc *sc,
 	bool msienable = false;
 	int ret = 0;
 
-	ret = of_property_read_u32(dev_node, "qca,msi_addr", &msi_addr);
+	ret = qdf_of_property_read_u32(dev_node, "qca,msi_addr", &msi_addr);
 	if (ret) {
 		HIF_INFO("%s: Unable to get msi_addr - error:%d\n",
 					__func__, ret);
 		return -EIO;
 	}
-	ret = of_property_read_u32(dev_node, "qca,msi_base", &msi_base);
+	ret = qdf_of_property_read_u32(dev_node, "qca,msi_base", &msi_base);
 	if (ret) {
 		HIF_INFO("%s: Unable to get msi_base - error:%d\n",
 					__func__, ret);
 		return -EIO;
 	}
-	ret = of_property_read_u32(dev_node, "core-id", &wifi_core_id);
+	ret = qdf_of_property_read_u32(dev_node, "core-id", &wifi_core_id);
 	if (ret) {
 		HIF_INFO("%s: Unable to get core-id - error:%d\n",
 					__func__, ret);
@@ -204,47 +200,47 @@ int hif_ahb_enable_radio(struct hif_pci_softc *sc,
 	}
 
 	/* De-assert radio cold reset */
-	reset_ctl = reset_control_get(&pdev->dev, "wifi_radio_cold");
+	reset_ctl = qdf_reset_control_get(&pdev->dev, "wifi_radio_cold");
 	if (IS_ERR(reset_ctl)) {
 		HIF_INFO("%s: Failed to get radio cold reset control\n",
 							__func__);
 		ret = PTR_ERR(reset_ctl);
 		goto err_reset;
 	}
-	reset_control_deassert(reset_ctl);
-	reset_control_put(reset_ctl);
+	qdf_reset_control_deassert(reset_ctl);
+	qdf_reset_control_put(reset_ctl);
 
 	/* De-assert radio warm reset */
-	reset_ctl = reset_control_get(&pdev->dev, "wifi_radio_warm");
+	reset_ctl = qdf_reset_control_get(&pdev->dev, "wifi_radio_warm");
 	if (IS_ERR(reset_ctl)) {
 		HIF_INFO("%s: Failed to get radio warm reset control\n",
 							__func__);
 		ret = PTR_ERR(reset_ctl);
 		goto err_reset;
 	}
-	reset_control_deassert(reset_ctl);
-	reset_control_put(reset_ctl);
+	qdf_reset_control_deassert(reset_ctl);
+	qdf_reset_control_put(reset_ctl);
 
 	/* De-assert radio srif reset */
-	reset_ctl = reset_control_get(&pdev->dev, "wifi_radio_srif");
+	reset_ctl = qdf_reset_control_get(&pdev->dev, "wifi_radio_srif");
 	if (IS_ERR(reset_ctl)) {
 		HIF_INFO("%s: Failed to get radio srif reset control\n",
 							__func__);
 		ret = PTR_ERR(reset_ctl);
 		goto err_reset;
 	}
-	reset_control_deassert(reset_ctl);
-	reset_control_put(reset_ctl);
+	qdf_reset_control_deassert(reset_ctl);
+	qdf_reset_control_put(reset_ctl);
 
 	/* De-assert target CPU reset */
-	reset_ctl = reset_control_get(&pdev->dev, "wifi_cpu_init");
+	reset_ctl = qdf_reset_control_get(&pdev->dev, "wifi_cpu_init");
 	if (IS_ERR(reset_ctl)) {
 		HIF_INFO("%s: Failed to get cpu init reset control", __func__);
 		ret = PTR_ERR(reset_ctl);
 		goto err_reset;
 	}
-	reset_control_deassert(reset_ctl);
-	reset_control_put(reset_ctl);
+	qdf_reset_control_deassert(reset_ctl);
+	qdf_reset_control_put(reset_ctl);
 
 	return 0;
 
@@ -324,61 +320,61 @@ void hif_ahb_device_reset(struct hif_softc *scn)
 	hif_write32_mb(mem_tcsr + glb_cfg_offset, reg_value | (1 << 25));
 
 skip_reg_access:
-	core_resetctl = reset_control_get(&pdev->dev, AHB_RESET_TYPE);
+	core_resetctl = qdf_reset_control_get(&pdev->dev, AHB_RESET_TYPE);
 	if (IS_ERR(core_resetctl)) {
 		HIF_INFO("Failed to get wifi core cold reset control\n");
 		return;
 	}
 
 	/* Reset wifi core */
-	reset_control_assert(core_resetctl);
+	qdf_reset_control_assert(core_resetctl);
 
 	/* TBD: Check if we should also assert other bits (radio_cold, radio_
 	warm, radio_srif, cpu_ini) */
 	qdf_mdelay(1); /* TBD: Get reqd delay from HW team */
 
 	/* Assert radio cold reset */
-	resetctl = reset_control_get(&pdev->dev, "wifi_radio_cold");
+	resetctl = qdf_reset_control_get(&pdev->dev, "wifi_radio_cold");
 	if (IS_ERR(resetctl)) {
 		HIF_INFO("%s: Failed to get radio cold reset control\n",
 						__func__);
 		return;
 	}
-	reset_control_assert(resetctl);
+	qdf_reset_control_assert(resetctl);
 	qdf_mdelay(1); /* TBD: Get reqd delay from HW team */
-	reset_control_put(resetctl);
+	qdf_reset_control_put(resetctl);
 
 	/* Assert radio warm reset */
-	resetctl = reset_control_get(&pdev->dev, "wifi_radio_warm");
+	resetctl = qdf_reset_control_get(&pdev->dev, "wifi_radio_warm");
 	if (IS_ERR(resetctl)) {
 		HIF_INFO("%s: Failed to get radio warm reset control\n",
 						__func__);
 		return;
 	}
-	reset_control_assert(resetctl);
+	qdf_reset_control_assert(resetctl);
 	qdf_mdelay(1); /* TBD: Get reqd delay from HW team */
-	reset_control_put(resetctl);
+	qdf_reset_control_put(resetctl);
 
 	/* Assert radio srif reset */
-	resetctl = reset_control_get(&pdev->dev, "wifi_radio_srif");
+	resetctl = qdf_reset_control_get(&pdev->dev, "wifi_radio_srif");
 	if (IS_ERR(resetctl)) {
 		HIF_INFO("%s: Failed to get radio srif reset control\n",
 						__func__);
 		return;
 	}
-	reset_control_assert(resetctl);
+	qdf_reset_control_assert(resetctl);
 	qdf_mdelay(1); /* TBD: Get reqd delay from HW team */
-	reset_control_put(resetctl);
+	qdf_reset_control_put(resetctl);
 
 	/* Assert target CPU reset */
-	resetctl = reset_control_get(&pdev->dev, "wifi_cpu_init");
+	resetctl = qdf_reset_control_get(&pdev->dev, "wifi_cpu_init");
 	if (IS_ERR(resetctl)) {
 		HIF_INFO("%s: Failed to get cpu init reset control", __func__);
 		return;
 	}
-	reset_control_assert(resetctl);
+	qdf_reset_control_assert(resetctl);
 	qdf_mdelay(10); /* TBD: Get reqd delay from HW team */
-	reset_control_put(resetctl);
+	qdf_reset_control_put(resetctl);
 
 	if(IS_TARGET_READY(scn)) {
 		/* Clear gbl_cfg and haltreq before clearing Wifi core reset */
@@ -389,12 +385,12 @@ skip_reg_access:
 	}
 
 	/* de-assert wifi core reset */
-	reset_control_deassert(core_resetctl);
+	qdf_reset_control_deassert(core_resetctl);
 
 	qdf_mdelay(1); /* TBD: Get reqd delay from HW team */
 
 	/* TBD: Check if we should de-assert other bits here */
-	reset_control_put(core_resetctl);
+	qdf_reset_control_put(core_resetctl);
 	if(IS_TARGET_READY(scn)) {
 		iounmap(mem_tcsr);
 	}

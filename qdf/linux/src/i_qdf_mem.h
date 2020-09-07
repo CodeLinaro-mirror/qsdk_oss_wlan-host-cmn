@@ -138,10 +138,10 @@ static inline uint32_t __qdf_str_lcopy(char *dest, const char *src,
  * @sz: Size value.
  * Return: 0 for success, -1 otherwise.
  */
-noinline static int32_t __qdf_of_property_read_u32_array(const struct device_node *pdevnode,
-                                                  char *prop_name,
-                                                  uint32_t *poutval,
-                                                  qdf_size_t sizeval)
+static inline int32_t __qdf_of_property_read_u32_array(const struct device_node *pdevnode,
+                                                         char *prop_name,
+                                                         uint32_t *poutval,
+                                                         qdf_size_t sizeval)
 {
         int32_t ret = -1;
         if (!prop_name || !poutval)
@@ -150,6 +150,22 @@ noinline static int32_t __qdf_of_property_read_u32_array(const struct device_nod
               return ret;
 
         return 0;
+}
+
+/**
+ * __qdf_of_property_read_u32() - Find and read an array of 32 bit integers
+ * from a property.
+ * @np :  device node from which the property value is to be read.
+ * @propname: name of the property to be searched.
+ * @out_values: pointer to return value, modified only if return value is 0
+ * Return: returns 0 if success or -1.
+ */
+
+static inline int32_t __qdf_of_property_read_u32(const struct device_node *pdevnode,
+                                                        const char *prop_name,
+                                                         uint32_t *poutval)
+{
+        return of_property_read_u32(pdevnode,prop_name,poutval);
 }
 
 /**

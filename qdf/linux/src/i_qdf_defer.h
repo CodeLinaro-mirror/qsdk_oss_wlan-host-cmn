@@ -41,6 +41,11 @@
 #include <qdf_types.h>
 #include <qdf_status.h>
 #include <qdf_trace.h>
+#include <linux/clk.h>
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 9, 0)
+#include <linux/reset.h>
+#endif
+#include <linux/of_gpio.h>
 
 typedef struct tasklet_struct __qdf_bh_t;
 typedef struct workqueue_struct __qdf_workqueue_t;
@@ -179,7 +184,7 @@ static inline QDF_STATUS __qdf_sched_delayed_work(qdf_handle_t hdl,
  * @work: pointer to work
  * Return: true if work was pending, false otherwise
  */
-noinline static bool __qdf_cancel_work(qdf_handle_t hdl,
+static inline bool __qdf_cancel_work(qdf_handle_t hdl,
 					   __qdf_work_t *work)
 {
 	return cancel_work_sync(work);
@@ -203,7 +208,7 @@ static inline bool __qdf_cancel_delayed_work(qdf_handle_t hdl,
  * @work: pointer to work
  * Return: none
  */
-noinline static uint32_t __qdf_flush_work(qdf_handle_t hdl, __qdf_work_t *work)
+static inline uint32_t __qdf_flush_work(qdf_handle_t hdl, __qdf_work_t *work)
 {
 	flush_work(work);
 	return QDF_STATUS_SUCCESS;
@@ -273,7 +278,7 @@ static inline QDF_STATUS __qdf_sched_delayed_work(qdf_handle_t hdl,
 	return QDF_STATUS_SUCCESS;
 }
 
-noinline static bool __qdf_cancel_work(qdf_handle_t hdl,
+static inline bool __qdf_cancel_work(qdf_handle_t hdl,
 					   __qdf_work_t *work)
 {
 	return cancel_work_sync(&work->work);
@@ -285,7 +290,7 @@ static inline bool __qdf_cancel_delayed_work(qdf_handle_t hdl,
 	return cancel_delayed_work_sync(&work->dwork);
 }
 
-noinline static uint32_t __qdf_flush_work(qdf_handle_t hdl, __qdf_work_t *work)
+static inline uint32_t __qdf_flush_work(qdf_handle_t hdl, __qdf_work_t *work)
 {
 	flush_work(&work->work);
 	return QDF_STATUS_SUCCESS;
@@ -328,12 +333,139 @@ static inline void __qdf_flush_workqueue(qdf_handle_t hdl,
  * @wqueue: pointer to workqueue
  * Return: none
  */
-noinline static void __qdf_destroy_workqueue(qdf_handle_t hdl,
+static inline void __qdf_destroy_workqueue(qdf_handle_t hdl,
 	 __qdf_workqueue_t *wqueue)
 {
 	destroy_workqueue(wqueue);
 }
 
+/**
+ * __qdf_clk_prepare_enable - Enable and prepare the clock.
+ * @clk_t: pointer to clk
+ * Return: 0 for successful enable clock
+ */
+static inline int __qdf_clk_prepare_enable(struct clk *clk_t)
+{
+	return clk_prepare_enable(clk_t);
+}
+
+/**
+ * __qdf_clk_disable_unprepare - Disable and unprepare clock.
+ * @clk_t: pointer to clk
+ * Return: none
+ */
+
+static inline void __qdf_clk_disable_unprepare(struct clk *clk_t)
+{
+	clk_disable_unprepare(clk_t);
+}
+
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 9, 0)
+/**
+ * __qdf_reset_control_get - Get a reference to reset controller.
+ * @dev: pointer to device
+ * @id:  reset id name
+ * Return: returns a struct reset_control.
+ */
+static inline struct reset_control *__qdf_reset_control_get(
+                                        struct device *dev, const char *id)
+{
+	return reset_control_get(dev, id);
+}
+
+/**
+ * __qdf_reset_control_put - Free the reset controller
+ * @rstc:  reset controller.
+ * Return: none
+ */
+static inline void __qdf_reset_control_put(struct reset_control *rstc)
+{
+	reset_control_put(rstc);
+}
+
+/**
+ * __qdf_reset_control_assert - assert the reset line.
+ * @rstc:  reset controller.
+ * Return: Returns reset controller id value
+ */
+static inline int __qdf_reset_control_assert(struct reset_control *rstc)
+{
+	return reset_control_assert(rstc);
+}
+
+/**
+ * __qdf_reset_control_deassert - Deassert the reset line.
+ * @rstc:  reset controller.
+ * Return: Returns reset controller id value
+ */
+static inline int __qdf_reset_control_deassert(struct reset_control *rstc)
+{
+	return reset_control_deassert(rstc);
+}
+
+#else
+/**
+ * __qdf_reset_control_get - Get a reference to reset controller.
+ * @dev: pointer to device
+ * @id:  reset id name
+ * Return: returns a struct reset_control.
+ */
+static inline struct reset_control *__qdf_reset_control_get(
+                                        struct device *dev, const char *id)
+{
+	return NULL;
+}
+
+/**
+ * __qdf_reset_control_put - Free the reset controller
+ * @rstc:  reset controller.
+ * Return: none
+ */
+static inline void __qdf_reset_control_put(struct reset_control *rstc)
+{
+}
+
+/**
+ * __qdf_reset_control_assert - assert the reset line.
+ * @rstc:  reset controller.
+ * Return: Returns reset controller id value
+ */
+static inline int __qdf_reset_control_assert(struct reset_control *rstc)
+{
+	return -1;
+}
+
+/**
+ * __qdf_reset_control_deassert - Deassert the reset line.
+ * @rstc:  reset controller.
+ * Return: Returns reset controller id value
+ */
+static inline int __qdf_reset_control_deassert(struct reset_control *rstc)
+{
+	return -1;
+}
+#endif
+/**
+ * __qdf_gpio_request_one - request a GPIO for initial configuration.
+ * @gpio:   GPIO number
+ * @flags:  GPIO configuration as specified by GPIOF_*
+ * @label:  a literal description string of this GPIO
+ * Return:  =0 returns for successful gpio request.
+ */
+static inline int __qdf_gpio_request_one(unsigned gpio, unsigned long flags, const char *label)
+{
+	return gpio_request_one(gpio,flags,label);
+}
+
+/**
+ * __qdf_gpio_free - Free the GPIO Number.
+ * @gpio:  GPIO number
+ * Return: none
+ */
+static inline void __qdf_gpio_free(unsigned gpio)
+{
+	return gpio_free(gpio);
+}
 /**
  * __qdf_init_bh - creates the Bottom half deferred handler
  * @hdl: OS handle
@@ -373,7 +505,7 @@ __qdf_sched_bh(qdf_handle_t hdl, struct tasklet_struct *bh)
  * @work: pointer to work
  * Return: unsigned int
  */
-noinline static QDF_STATUS
+static inline QDF_STATUS
 __qdf_disable_work(qdf_handle_t hdl, __qdf_work_t *work)
 {
 	if (cancel_work_sync(&work->work))
@@ -431,5 +563,28 @@ noinline static QDF_STATUS __qdf_add_hwgenerator_randomness(const char *buffer,
         return QDF_STATUS_SUCCESS;
 }
 #endif
+
+/**
+ * __qdf_init_dummy_netdev - initialize a dummy network device for NAPI.
+ * @netdev : a netdevice to initialize.
+ * Return  : none
+ */
+static inline
+void __qdf_init_dummy_netdev(struct net_device *netdev)
+{
+	init_dummy_netdev(netdev);
+}
+
+/**
+ * __qdf_gpio_set_value_cansleep - Set the GPIO to sleep with specified value.
+ * @led_gpio:  GPIO number
+ * @on_or_off: Value is used for sleep.
+ * Return:  none
+ */
+static inline
+void __qdf_gpio_set_value_cansleep(u_int8_t led_gpio, int on_or_off)
+{
+	gpio_set_value_cansleep(led_gpio, on_or_off);
+}
 
 #endif /*_I_QDF_DEFER_H*/

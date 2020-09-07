@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2018 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2014-2018, 2020 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -70,10 +70,7 @@ static inline qdf_ktime_t qdf_ktime_add(qdf_ktime_t ktime1, qdf_ktime_t ktime2)
  * Return: current time as qdf_ktime_t object
  */
 
-static inline qdf_ktime_t qdf_ktime_get(void)
-{
-	return __qdf_ktime_get();
-}
+qdf_ktime_t qdf_ktime_get(void);
 
 /**
  * qdf_ktime_add_ns - Adds qdf_ktime_t object and nanoseconds value and
@@ -137,14 +134,11 @@ static inline int64_t qdf_ktime_to_us(const qdf_ktime_t kt)
 }
 
 /**
- * qdf_get_ktime_real - get the real (wall-) time in ktime_t format
+ * qdf_ktime_get_real - get the real (wall-) time in ktime_t format
  *
  * Return: ktime_t
  */
-static inline qdf_ktime_t qdf_ktime_get_real(void)
-{
-	return __qdf_ktime_get_real();
-}
+qdf_ktime_t qdf_ktime_get_real(void);
 
 /**
  * qdf_system_ticks - Count the number of ticks elapsed from the time when
@@ -291,10 +285,7 @@ enum qdf_timestamp_unit {
  * QTIMER ticks(19.2MHz) for adrastea
  * System tick for rome and other future discrete solutions
  */
-static inline uint64_t qdf_get_log_timestamp(void)
-{
-	return __qdf_get_log_timestamp();
-}
+uint64_t qdf_get_log_timestamp(void);
 
 /**
  * qdf_get_monotonic_boottime - get monotonic kernel boot time
@@ -303,9 +294,6 @@ static inline uint64_t qdf_get_log_timestamp(void)
  *
  * Return: Time in microseconds
  */
-static inline uint64_t qdf_get_monotonic_boottime(void)
-{
-	return __qdf_get_monotonic_boottime();
-}
+uint64_t qdf_get_monotonic_boottime(void);
 
 #endif

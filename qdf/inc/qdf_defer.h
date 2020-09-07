@@ -134,10 +134,7 @@ static inline void qdf_create_delayed_work(qdf_handle_t hdl,
  * @name: string
  * Return: pointer of type qdf_workqueue_t
  */
-static inline qdf_workqueue_t *qdf_create_workqueue(char *name)
-{
-	return  __qdf_create_workqueue(name);
-}
+qdf_workqueue_t *qdf_create_workqueue(char *name);
 
 /**
  * qdf_queue_work - Queue the work/task
@@ -186,16 +183,72 @@ static inline void qdf_flush_workqueue(qdf_handle_t hdl,
  * @wqueue: pointer to workqueue
  * Return: none
  */
-static inline void qdf_destroy_workqueue(qdf_handle_t hdl,
-					 qdf_workqueue_t *wqueue)
-{
-	return  __qdf_destroy_workqueue(hdl, wqueue);
-}
+void qdf_destroy_workqueue(qdf_handle_t hdl,
+                           qdf_workqueue_t *wqueue);
+
+/**
+ * qdf_clk_disable_unprepare - Disable and unprepare clock.
+ * @clk_t: pointer to clk
+ * Return: none
+ */
+void qdf_clk_disable_unprepare(struct clk *clk_t);
+
+/**
+ * qdf_clk_prepare_enable - Enable and prepare the clock.
+ * @clk_t: pointer to clk
+ * Return: 0 for successful enable clock
+ */
+int qdf_clk_prepare_enable(struct clk *clk_t);
+
+/**
+ * qdf_reset_control_get - Get a reference to reset controller.
+ * @dev: pointer to device
+ * @id:  reset id name
+ * Return: returns a struct reset_control.
+ */
+struct reset_control *qdf_reset_control_get(struct device *dev, const char *id);
+
+/**
+ * qdf_reset_control_put - Free the reset controller
+ * @rstc:  reset controller.
+ * Return: none
+ */
+void qdf_reset_control_put(struct reset_control *rstc);
+
+/**
+ * qdf_reset_control_deassert - Deassert the reset line.
+ * @rstc:  reset controller.
+ * Return: Returns reset controller id value
+ */
+int qdf_reset_control_deassert(struct reset_control *rstc);
+
+/**
+ * qdf_reset_control_assert - assert the reset line.
+ * @rstc:  reset controller.
+ * Return: Returns reset controller id value
+ */
+int qdf_reset_control_assert(struct reset_control *rstc);
+
+/**
+ * qdf_gpio_free - Free the GPIO Number.
+ * @gpio:  GPIO number
+ * Return: none
+ */
+void qdf_gpio_free(unsigned gpio);
+
+/**
+ * qdf_gpio_request_one - request a GPIO for initial configuration.
+ * @gpio:   GPIO number
+ * @flags:  GPIO configuration as specified by GPIOF_*
+ * @label:  a literal description string of this GPIO
+ * Return:  =0 returns for successful gpio request.
+ */
+int qdf_gpio_request_one(unsigned gpio, unsigned long flags, const char *label);
 
 /**
  * qdf_sched_work - Schedule a deferred task on non-interrupt context
- * @hdl: OS handle
- * @work: pointer to work
+ * @hdl:   OS handle
+ * @work:  pointer to work
  * Retrun: none
  */
 static inline void qdf_sched_work(qdf_handle_t hdl, qdf_work_t *work)
@@ -232,11 +285,7 @@ static inline void qdf_sched_delayed_work(qdf_handle_t hdl,
  *
  * Return: true if work was pending, false otherwise
  */
-static inline bool qdf_cancel_work(qdf_handle_t hdl,
-				   qdf_work_t *work)
-{
-	return __qdf_cancel_work(hdl, work);
-}
+bool qdf_cancel_work(qdf_handle_t hdl, qdf_work_t *work);
 
 /**
  * qdf_cancel_delayed_work() - Cancel a delayed work
@@ -263,10 +312,7 @@ static inline bool qdf_cancel_delayed_work(qdf_handle_t hdl,
  *
  * Return: none
  */
-static inline void qdf_flush_work(qdf_handle_t hdl, qdf_work_t *work)
-{
-	__qdf_flush_work(hdl, work);
-}
+void qdf_flush_work(qdf_handle_t hdl, qdf_work_t *work);
 
 /**
  * qdf_flush_delayed_work() - Flush a delayed work
@@ -289,10 +335,7 @@ static inline void qdf_flush_delayed_work(qdf_handle_t hdl,
  * @work: pointer to work
  * Return: unsigned int
  */
-static inline uint32_t qdf_disable_work(qdf_handle_t hdl, qdf_work_t *work)
-{
-	return __qdf_disable_work(hdl, work);
-}
+uint32_t qdf_disable_work(qdf_handle_t hdl, qdf_work_t *work);
 
 /**
  * qdf_destroy_work - destroy the deferred task (synchronous)
@@ -300,10 +343,7 @@ static inline uint32_t qdf_disable_work(qdf_handle_t hdl, qdf_work_t *work)
  * @work: pointer to work
  * Return: none
  */
-static inline void qdf_destroy_work(qdf_handle_t hdl, qdf_work_t *work)
-{
-	__qdf_disable_work(hdl, work);
-}
+void qdf_destroy_work(qdf_handle_t hdl, qdf_work_t *work);
 
 /**
  * qdf_add_hwgenerator_randomness - Provide entropy argument for random bits.
@@ -318,5 +358,20 @@ static inline QDF_STATUS qdf_add_hwgenerator_randomness(const char *buffer,
 {
 	return __qdf_add_hwgenerator_randomness(buffer, count, entropy);
 }
+
+/**
+ * qdf_init_dummy_netdev - initialize a dummy network device for NAPI.
+ * @netdev : a netdevice to initialize.
+ * Return  : none
+ */
+void qdf_init_dummy_netdev(struct net_device *netdev);
+
+/**
+ * qdf_gpio_set_value_cansleep - Set the GPIO to sleep with specified value.
+ * @led_gpio: GPIO number
+ * @on_or_off: Value is used for switch-control.
+ * Return:  none
+ */
+void qdf_gpio_set_value_cansleep(u_int8_t led_gpio, int on_or_off);
 
 #endif /*_QDF_DEFER_H*/

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2019 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2019-2020 The Linux Foundation. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software for
  * any purpose with or without fee is hereby granted, provided that the
@@ -38,12 +38,30 @@ void qdf_debugfs_remove_file(qdf_dentry_t d)
 {
         debugfs_remove(d);
 }
+
+void qdf_debugfs_remove_recursive(qdf_dentry_t d)
+{
+	debugfs_remove_recursive(d);
+}
 struct dentry *qdf_debugfs_create_blob(const char *name,
 			     umode_t mode,
 			     struct dentry *parent,
 			     struct debugfs_blob_wrapper * blob)
 {
 	return debugfs_create_blob(name, mode, parent, blob);
+}
+
+struct dentry *qdf_debugfs_create_dir(const char *name,
+				      struct dentry *parent)
+{
+        return debugfs_create_dir(name,parent);
+}
+
+struct dentry *qdf_debugfs_create_file(const char *name, umode_t mode,
+                                       struct dentry *parent, void *data,
+                                       const struct file_operations *fops)
+{
+	return debugfs_create_file(name, mode, parent, data fops);
 }
 
 #endif

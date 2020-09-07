@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2019 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2019-2020 The Linux Foundation. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software for
  * any purpose with or without fee is hereby granted, provided that the
@@ -45,7 +45,7 @@ extern void kgdb_breakpoint(void);
 void qdf_debugfs_remove_file(qdf_dentry_t d);
 
 /**
- * qdf_debugfs_remove_file() - create a debugfs file that is used to read a
+ * qdf_debugfs_create_blob() - create a debugfs file that is used to read a
  * binary blob
  * @name: A pointer to a string containing the name of the file to create.
  * @mode: The permission that the file should have.
@@ -54,14 +54,54 @@ void qdf_debugfs_remove_file(qdf_dentry_t d);
  * will be created in the root of the debugfs filesystem.
  * @blob: A pointer to a struct debugfs_blob_wrapper which contains a pointer
  * to the blob data and the size of the data.
-*/
+ */
 struct dentry *qdf_debugfs_create_blob(const char *name,
 			     umode_t mode,
 			     struct dentry *parent,
 			     struct debugfs_blob_wrapper * blob);
+
+/**
+ * qdf_debugfs_create_dir() - create a directory in the debugfs filesystem.
+ * @name: a pointer to a string containing the name of the directory to create.
+ * @parent: a pointer to the parent dentry for this file. This should be a
+ * directory dentry if set. If this paramater is NULL, then the directory
+ * will be created in the root of the debugfs filesystem.
+ * @return: pointer to a dentry if it succeeds.
+ */
+struct dentry *qdf_debugfs_create_dir(const char *name,
+                                                struct dentry *parent);
+
+/**
+ * qdf_debugfs_remove_recursive() - remove debugfs file recursively
+ * @d: debugfs node
+ * @return: void
+ */
+void qdf_debugfs_remove_recursive(qdf_dentry_t d);
+
+/**
+ * qdf_debugfs_create_file() - create a file in the debugfs filesystem.
+ * @name: a pointer to a string containing the name of the file to create.
+ * @mode: the permission of file
+ * @parent: a pointer to the parent dentry for this file. This should be
+ * a directory dentry if set. If this paramater is NULL, then the file
+ * will be created in the root of the debugfs filesystem.
+ * @date: a pointer to something that the caller will want to get to
+ * later on. The inode.i_private pointer will point to this value on
+ * the open call.
+ * @fops:  pointer to a struct file_operations that should be used for
+ * this file.
+ * @return: a pointer to a dentry if it succeeds.
+ */
+struct dentry *qdf_debugfs_create_file(const char *name, umode_t mode,
+                                   struct dentry *parent, void *data,
+                                   const struct file_operations *fops);
 #else
 
 static inline void qdf_debugfs_remove_file(qdf_dentry_t d)
+{
+}
+
+static inline void qdf_debugfs_remove_recursive(qdf_dentry_t d)
 {
 }
 
@@ -72,5 +112,19 @@ static inline struct dentry *qdf_debugfs_create_blob(const char *name,
 {
 	return NULL;
 }
+
+static inline struct dentry *qdf_debugfs_create_dir(const char *name,
+                                                struct dentry *parent)
+{
+	return NULL;
+}
+
+static inline struct dentry *qdf_debugfs_create_file(const char *name, umode_t mode,
+                                   struct dentry *parent, void *data,
+                                   const struct file_operations *fops)
+{
+	return NULL;
+}
+
 #endif /* WLAN_DEBUGFS */
 #endif /* _QDF_DEBUGFS_H */

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2019 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2019-2020 The Linux Foundation. All rights reserved.
  *
  * Permission to use, copy, modify, and/or distribute this software for
  * any purpose with or without fee is hereby granted, provided that the
@@ -24,7 +24,7 @@
 #include "qdf_util.h"
 #include "qal_vbus_dev.h"
 #include "qdf_module.h"
-#include <linux/of_gpio.h>
+#include "qdf_defer.h"
 #include <linux/clk.h>
 #include <linux/platform_device.h>
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(3, 9, 0)
@@ -39,7 +39,7 @@ qal_vbus_get_iorsc(int devnum, uint32_t flag, char *devname)
 	if (!devname)
 		return QDF_STATUS_E_INVAL;
 
-	ret = gpio_request_one(devnum, flag, devname);
+	ret = qdf_gpio_request_one(devnum, flag, devname);
 
 	return qdf_status_from_os_return(ret);
 }
@@ -52,7 +52,7 @@ qal_vbus_release_iorsc(int devnum)
 	if (devnum <= 0)
 		return QDF_STATUS_E_INVAL;
 
-	gpio_free(devnum);
+	qdf_gpio_free(devnum);
 
 	return QDF_STATUS_SUCCESS;
 }

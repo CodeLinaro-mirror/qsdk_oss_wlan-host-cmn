@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2016 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2014-2016, 2020 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -1481,4 +1481,21 @@ qdf_nbuf_get_priv_ptr(qdf_nbuf_t buf)
  */
 unsigned int qdf_nbuf_update_radiotap(struct mon_rx_status *rx_status,
 				      qdf_nbuf_t nbuf, uint32_t headroom_sz);
+
+/**
+ * qdf_net_timedelta - get the time delta
+ *@t: current time
+ *
+ * Return: remaining time as ktime object
+ */
+ktime_t qdf_net_timedelta(ktime_t t);
+
+/**
+ * qdf_net_timestamp() - get the time stamp of the skb
+ *@skb: sk buff
+ *
+ * Return: none
+ */
+void qdf_net_timestamp(struct sk_buff *skb);
+
 #endif /* _QDF_NBUF_H */

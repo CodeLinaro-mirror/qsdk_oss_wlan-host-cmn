@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014-2018 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2014-2018, 2020 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -54,12 +54,8 @@ typedef enum qdf_hrtimer_restart_status(*qdf_hrtimer_func_t)
  *
  * Return: void
  */
-static inline
 void qdf_hrtimer_start(qdf_hrtimer_data_t *timer, qdf_ktime_t interval,
-		       enum qdf_hrtimer_mode mode)
-{
-	__qdf_hrtimer_start(timer, interval, mode);
-}
+		       enum qdf_hrtimer_mode mode);
 
 /**
  * qdf_hrtimer_cancel() - Cancels hrtimer in given context
@@ -69,11 +65,7 @@ void qdf_hrtimer_start(qdf_hrtimer_data_t *timer, qdf_ktime_t interval,
  *
  * Return: void
  */
-static inline
-void qdf_hrtimer_cancel(qdf_hrtimer_data_t *timer)
-{
-	__qdf_hrtimer_cancel(timer);
-}
+void qdf_hrtimer_cancel(qdf_hrtimer_data_t *timer);
 
 /**
  * qdf_hrtimer_init() - init hrtimer based on context
@@ -87,14 +79,11 @@ void qdf_hrtimer_cancel(qdf_hrtimer_data_t *timer)
  *
  * Return: void
  */
-static inline void qdf_hrtimer_init(qdf_hrtimer_data_t *timer,
-				    qdf_hrtimer_func_t callback,
-				    enum qdf_clock_id clock,
-				    enum qdf_hrtimer_mode mode,
-				    enum qdf_context_mode ctx)
-{
-	__qdf_hrtimer_init(timer, callback, clock, mode, ctx);
-}
+void qdf_hrtimer_init(qdf_hrtimer_data_t *timer,
+		      qdf_hrtimer_func_t callback,
+		      enum qdf_clock_id clock,
+		      enum qdf_hrtimer_mode mode,
+		      enum qdf_context_mode ctx);
 
 /**
  * qdf_hrtimer_kill() - kills hrtimer in given context
@@ -104,11 +93,7 @@ static inline void qdf_hrtimer_init(qdf_hrtimer_data_t *timer,
  *
  * Return: void
  */
-static inline
-void qdf_hrtimer_kill(__qdf_hrtimer_data_t *timer)
-{
-	 __qdf_hrtimer_kill(timer);
-}
+void qdf_hrtimer_kill(__qdf_hrtimer_data_t *timer);
 
 /**
  * qdf_hrtimer_get_remaining() - check remaining time in the timer
@@ -118,10 +103,7 @@ void qdf_hrtimer_kill(__qdf_hrtimer_data_t *timer)
  *
  * Return: remaining time as qdf_ktime_t object
  */
-static inline qdf_ktime_t qdf_hrtimer_get_remaining(qdf_hrtimer_data_t *timer)
-{
-	return __qdf_hrtimer_get_remaining(timer);
-}
+qdf_ktime_t qdf_hrtimer_get_remaining(qdf_hrtimer_data_t *timer);
 
 /**
  * qdf_hrtimer_is_queued() - check whether the timer is on one of the queues
@@ -161,10 +143,7 @@ static inline bool qdf_hrtimer_callback_running(qdf_hrtimer_data_t *timer)
  * Return: false if timer is not active
  *         true if timer is active
  */
-static inline bool qdf_hrtimer_active(qdf_hrtimer_data_t *timer)
-{
-	return __qdf_hrtimer_active(timer);
-}
+bool qdf_hrtimer_active(qdf_hrtimer_data_t *timer);
 
 /**
  * qdf_hrtimer_cb_get_time() - get remaining time in callback
@@ -189,11 +168,8 @@ static inline qdf_ktime_t qdf_hrtimer_cb_get_time(qdf_hrtimer_data_t *timer)
  *
  * Return: the number of overruns
  */
-static inline uint64_t qdf_hrtimer_forward(qdf_hrtimer_data_t *timer,
-					   qdf_ktime_t now,
-					   qdf_ktime_t interval)
-{
-	return __qdf_hrtimer_forward(timer, now, interval);
-}
+uint64_t qdf_hrtimer_forward(qdf_hrtimer_data_t *timer,
+		             qdf_ktime_t now,
+		             qdf_ktime_t interval);
 
 #endif /* _QDF_HRTIMER_H */
