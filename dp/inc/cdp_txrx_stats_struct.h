@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2016-2018 The Linux Foundation. All rights reserved.
+ * Copyright (c) 2016-2018, 2021 The Linux Foundation. All rights reserved.
  *
  * Previously licensed under the ISC license by Qualcomm Atheros, Inc.
  *
@@ -157,6 +157,8 @@ struct ol_txrx_stats {
 		/* Number of me buf allocated using non pool based allocation*/
 		u_int32_t num_me_nonpool_count;
 	} mcast_enhance;
+	/* number of packets dropped when peer is unauthorized */
+	uint32_t peer_unauth_rx_pkt_drop;
 };
 
 struct ol_ath_dbg_rx_rssi {
