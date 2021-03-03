@@ -537,6 +537,7 @@ QDF_STATUS __qdf_nbuf_frag_map(
 bool __qdf_nbuf_is_ipv4_pkt(struct sk_buff *skb);
 bool __qdf_nbuf_is_ipv4_dhcp_pkt(struct sk_buff *skb);
 bool __qdf_nbuf_is_ipv4_eapol_pkt(struct sk_buff *skb);
+bool __qdf_nbuf_is_ipv4_wapi_pkt(struct sk_buff *skb);
 bool __qdf_nbuf_is_ipv4_arp_pkt(struct sk_buff *skb);
 
 #if QDF_NBUF_GLOBAL_COUNT
