@@ -248,4 +248,6 @@ void ol_txrx_set_mesh_mode(ol_txrx_vdev_handle vdev, u_int32_t val);
 
 void ol_tx_flush_buffers(struct ol_txrx_vdev_t *vdev);
 
+void ol_peer_flush_frags(struct ol_txrx_vdev_t *vdev, uint8_t vdev_id, uint8_t *peer_mac);
+
 #endif
